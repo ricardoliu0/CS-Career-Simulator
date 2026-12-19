@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local CS database and exports
+/cs_data/
+/.cs-build-*/
