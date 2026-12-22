@@ -225,3 +225,9 @@ __marimo__/
 # Local CS database and exports
 /cs_data/
 /.cs-build-*/
+
+# Local simulator files
+/_backup_v209/
+/careers/
+/cleanup_v209.py
+/finish_v209.py

@@ -1,0 +1,41 @@
+﻿id,stage,label,start,end,field,new_entries,advance,source
+2016_Columbus,1,Groups,2016-03-29,2016-04-03,16,16,8,https://www.hltv.org/events/2027/mlg-columbus-2016
+2016_Columbus,0,Main Qualifier,2016-02-26,2016-02-28,16,16,8,https://www.hltv.org/events/2071/mlg-columbus-2016-main-qualifier
+2016_Cologne,1,Groups,2016-07-05,2016-07-10,16,16,8,https://www.hltv.org/events/2062/esl-one-cologne-2016
+2016_Cologne,0,Main Qualifier,2016-06-09,2016-06-12,16,16,8,https://www.hltv.org/events/2258/esl-one-cologne-2016-main-qualifier
+2017_Atlanta,1,Swiss,2017-01-22,2017-01-29,16,16,8,https://www.hltv.org/events/2471/eleague-major-2017
+2017_Atlanta,0,Main Qualifier,2016-12-15,2016-12-18,16,16,8,https://www.hltv.org/events/2472/eleague-major-main-qualifier
+2017_Krakow,1,Swiss,2017-07-16,2017-07-23,16,16,8,https://www.hltv.org/events/2720/pgl-major-krakow-2017
+2017_Krakow,0,Main Qualifier,2017-06-29,2017-07-02,16,16,8,https://www.hltv.org/events/2721/pgl-major-krakow-2017-main-qualifier
+2018_Boston,1,Challengers,2018-01-12,2018-01-15,16,16,9,https://www.hltv.org/events/3248/eleague-major-2018-challengers-stage
+2018_Boston,2,Legends,2018-01-19,2018-01-28,16,7,8,https://www.hltv.org/events/3247/eleague-major-2018
+2018_London,1,Challengers,2018-09-05,2018-09-09,16,16,8,https://www.hltv.org/events/3885/faceit-major-2018-challengers-stage
+2018_London,2,Legends,2018-09-12,2018-09-23,16,8,8,https://www.hltv.org/events/3564/faceit-major-2018
+2019_Katowice,1,Challengers,2019-02-13,2019-02-17,16,16,8,https://www.hltv.org/events/3884/iem-katowice-2019-challengers-stage
+2019_Katowice,2,Legends,2019-02-20,2019-03-03,16,8,8,https://www.hltv.org/events/3883/iem-katowice-2019
+2019_Berlin,1,Challengers,2019-08-23,2019-08-26,16,16,8,https://www.hltv.org/events/4450/starladder-major-2019-challengers-stage
+2019_Berlin,2,Legends,2019-08-28,2019-09-08,16,8,8,https://www.hltv.org/events/4443/starladder-major-berlin-2019
+2021_Stockholm,1,Challengers,2021-10-26,2021-10-29,16,16,8,https://www.hltv.org/events/6207/pgl-major-stockholm-2021-challengers-stage
+2021_Stockholm,2,Legends,2021-10-30,2021-11-07,16,8,8,https://www.hltv.org/events/4866/pgl-major-stockholm-2021
+2022_Antwerp,1,Challengers,2022-05-09,2022-05-12,16,16,8,https://www.hltv.org/events/6384/pgl-major-antwerp-2022-challengers-stage
+2022_Antwerp,2,Legends,2022-05-14,2022-05-22,16,8,8,https://www.hltv.org/events/6372/pgl-major-antwerp-2022
+2022_Rio,1,Challengers,2022-10-31,2022-11-03,16,16,8,https://www.hltv.org/events/6588/iem-rio-major-2022-challengers-stage
+2022_Rio,2,Legends,2022-11-05,2022-11-13,16,8,8,https://www.hltv.org/events/6586/iem-rio-major-2022
+2023_Paris,1,Challengers,2023-05-08,2023-05-11,16,16,8,https://www.hltv.org/events/6794/blasttv-paris-major-2023-challengers-stage
+2023_Paris,2,Legends,2023-05-13,2023-05-21,16,8,8,https://www.hltv.org/events/6793/blasttv-paris-major-2023
+2024_Copenhagen,1,Opening,2024-03-17,2024-03-20,16,16,8,https://www.hltv.org/events/7258/pgl-cs2-major-copenhagen-2024-opening-stage
+2024_Copenhagen,2,Elimination,2024-03-21,2024-03-31,16,8,8,https://www.hltv.org/events/7148/pgl-cs2-major-copenhagen-2024
+2024_Shanghai,1,Opening,2024-11-30,2024-12-03,16,16,8,https://www.hltv.org/events/7861/perfect-world-shanghai-major-2024-opening-stage
+2024_Shanghai,2,Elimination,2024-12-05,2024-12-15,16,8,8,https://www.hltv.org/events/7524/perfect-world-shanghai-major-2024
+2025_Austin,1,Stage 1,2025-06-03,2025-06-06,16,16,8,https://www.hltv.org/events/8436/blasttv-austin-major-2025-stage-1
+2025_Austin,2,Stage 2,2025-06-07,2025-06-10,16,8,8,https://www.hltv.org/events/8437/blasttv-austin-major-2025-stage-2
+2025_Austin,3,Stage 3,2025-06-12,2025-06-22,16,8,8,https://www.hltv.org/events/7902/blasttv-austin-major-2025
+2025_Budapest,1,Stage 1,2025-11-24,2025-11-27,16,16,8,https://www.hltv.org/events/8504/starladder-budapest-major-2025-stage-1
+2025_Budapest,2,Stage 2,2025-11-29,2025-12-02,16,8,8,https://www.hltv.org/events/8505/starladder-budapest-major-2025-stage-2
+2025_Budapest,3,Stage 3,2025-12-04,2025-12-14,16,8,8,https://www.hltv.org/events/8042/starladder-budapest-major-2025
+2026_Cologne,1,Stage 1,2026-06-02,2026-06-05,16,16,8,https://www.hltv.org/events/9028/iem-cologne-major-2026-stage-1
+2026_Cologne,2,Stage 2,2026-06-06,2026-06-09,16,8,8,https://www.hltv.org/events/9029/iem-cologne-major-2026-stage-2
+2026_Cologne,3,Stage 3,2026-06-11,2026-06-21,16,8,8,https://www.hltv.org/events/8301/iem-cologne-major-2026
+2026_Singapore,1,Stage 1,2026-11-24,2026-11-27,16,16,8,https://www.hltv.org/events/9303/pgl-major-singapore-2026-stage-1
+2026_Singapore,2,Stage 2,2026-11-28,2026-12-01,16,8,8,https://www.hltv.org/events/9304/pgl-major-singapore-2026-stage-2
+2026_Singapore,3,Stage 3,2026-12-02,2026-12-13,16,8,8,https://www.hltv.org/events/8302/pgl-major-singapore-2026

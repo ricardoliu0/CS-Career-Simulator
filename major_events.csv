@@ -1,0 +1,19 @@
+﻿id,year,event,mode,start,end,participants,winner
+2016_Columbus,2016,MLG Columbus 2016,mainQ,2016-03-29,2016-04-03,16,Luminosity
+2016_Cologne,2016,ESL One Cologne 2016,mainQ,2016-07-05,2016-07-10,16,SK
+2017_Atlanta,2017,ELEAGUE Major 2017,mainQ,2017-01-22,2017-01-29,16,Astralis
+2017_Krakow,2017,PGL Major Krakow 2017,mainQ,2017-07-16,2017-07-23,16,Gambit
+2018_Boston,2018,ELEAGUE Major Boston 2018,minor,2018-01-12,2018-01-28,23,Cloud9
+2018_London,2018,FACEIT Major 2018,minor,2018-09-05,2018-09-23,24,Astralis
+2019_Katowice,2019,IEM Katowice 2019,minor,2019-02-13,2019-03-03,24,Astralis
+2019_Berlin,2019,StarLadder Major Berlin 2019,minor,2019-08-23,2019-09-08,24,Astralis
+2021_Stockholm,2021,PGL Major Stockholm 2021,points,2021-10-26,2021-11-07,24,Natus Vincere
+2022_Antwerp,2022,PGL Major Antwerp 2022,rmr,2022-05-09,2022-05-22,24,FaZe
+2022_Rio,2022,IEM Rio Major 2022,rmr,2022-10-31,2022-11-13,24,Outsiders
+2023_Paris,2023,BLAST.tv Paris Major 2023,rmr,2023-05-08,2023-05-21,24,Vitality
+2024_Copenhagen,2024,PGL CS2 Major Copenhagen 2024,rmr,2024-03-17,2024-03-31,24,Natus Vincere
+2024_Shanghai,2024,Perfect World Shanghai Major 2024,rmr,2024-11-30,2024-12-15,24,Spirit
+2025_Austin,2025,BLAST.tv Austin Major 2025,mrq,2025-06-03,2025-06-22,32,Vitality
+2025_Budapest,2025,StarLadder Budapest Major 2025,vrs,2025-11-24,2025-12-14,32,Vitality
+2026_Cologne,2026,IEM Cologne Major 2026,vrs,2026-06-02,2026-06-21,32,Falcons
+2026_Singapore,2026,PGL Major Singapore 2026,vrs,2026-11-24,2026-12-13,32,FURIA

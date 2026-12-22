@@ -1,0 +1,42 @@
+﻿id,region,qualifier_field,s1,s2,s3,detail
+2016_Columbus,World,16,16,0,0,8 Legends + 8 Main Qualifier
+2016_Cologne,World,16,16,0,0,8 Legends + 8 Main Qualifier
+2017_Atlanta,World,16,16,0,0,8 Legends + 8 Main Qualifier
+2017_Krakow,World,16,16,0,0,8 Legends + 8 Main Qualifier
+2018_Boston,World,0,16,7,0,8 returning + 8 Minor
+2018_London,World,0,16,8,0,8 returning + 8 Minor
+2019_Katowice,World,0,16,8,0,6 returning + 8 Minor + 2 play-in
+2019_Berlin,World,0,16,8,0,5 returning + 8 Minor + 3 play-in
+2021_Stockholm,EU,0,8,3,0,RMR points
+2021_Stockholm,CIS,0,3,2,0,RMR points
+2021_Stockholm,NA,0,2,3,0,RMR points
+2021_Stockholm,SA,0,1,0,0,RMR points
+2021_Stockholm,AS,0,1,0,0,RMR points
+2021_Stockholm,OC,0,1,0,0,RMR points
+2022_Antwerp,EU,32,9,7,0,RMR / seeding
+2022_Antwerp,AM,16,5,1,0,RMR / seeding
+2022_Antwerp,AP,4,2,0,0,RMR / seeding
+2022_Rio,EU,32,9,7,0,RMR / seeding
+2022_Rio,AM,16,5,1,0,RMR / seeding
+2022_Rio,AP,4,2,0,0,RMR / seeding
+2023_Paris,EU,32,10,7,0,RMR / seeding
+2023_Paris,AM,16,4,1,0,RMR / seeding
+2023_Paris,AP,8,2,0,0,RMR / seeding
+2024_Copenhagen,EU,32,10,7,0,RMR / seeding
+2024_Copenhagen,AM,16,4,1,0,RMR / seeding
+2024_Copenhagen,AP,8,2,0,0,RMR / seeding
+2024_Shanghai,EU,32,6,8,0,RMR / seeding
+2024_Shanghai,AM,16,7,0,0,RMR / seeding
+2024_Shanghai,AP,8,3,0,0,RMR / seeding
+2025_Austin,EU,16,6,4,6,MRQ + VRS
+2025_Austin,AM,16,6,4,1,MRQ + VRS
+2025_Austin,AP,12,4,0,1,MRQ + VRS
+2025_Budapest,EU,0,6,5,5,VRS
+2025_Budapest,AM,0,6,2,2,VRS
+2025_Budapest,AP,0,4,1,1,VRS
+2026_Cologne,EU,0,6,5,6,VRS
+2026_Cologne,AM,0,6,3,1,VRS
+2026_Cologne,AP,0,4,0,1,VRS
+2026_Singapore,EU,0,6,6,6,VRS
+2026_Singapore,AM,0,6,1,2,VRS
+2026_Singapore,AP,0,4,1,0,VRS

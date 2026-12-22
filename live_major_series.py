@@ -1,0 +1,142 @@
+import wheel20 as W
+"""Isolated final diagnostic. No career writes. Ratings passed in tenths."""
+from collections import Counter,defaultdict
+from random import Random
+from bisect import bisect_left
+import json
+
+from live_major_highlights import Highlights
+class Series:
+    def __init__(self,seed,ranking):
+        self.r=Random(f'major/series/v5/{seed}')
+        self.highlights=Highlights(seed)
+        self.rank=ranking
+        self.c=Counter()
+        self.dist=defaultdict(Counter)
+        self.examples={}
+
+    def perf(self,v,big,r):
+        shift=max(-.06,min(.06,(big-70)*.002))
+        i=bisect_left((.12-shift,.32-shift,.68-shift,.88-shift),r.random())
+        a,b=((-65,-36),(-35,-16),(-15,15),(16,35),(36,85))[i]
+        return round(max(.30,min(2.20,1+.004*(v/10-75)+r.randint(a,b)/100)),2)
+
+    def game(self,mr,teams,base,me,x,tac,order,pair):
+        r=self.r
+        c=self.c
+        c[mr]+=1
+        mental,big=x[6]/10,x[7]/10
+        f=[[0.]*5 for _ in range(2)]
+        # Rifle subroles are pooled. Each player gets one independent roll.
+        for seats in zip(*order,strict=True):
+            label='  vs  '.join(pair[i]['players'][j]['name'] for i,j in enumerate(seats))
+            values=W.roll(label,lambda r:[self.perf(teams[i][j],big if i==0 and j==me else 70,r) for i,j in enumerate(seats)],lambda a:'  |  '.join(f'{v:.2f}' for v in a),dual=True)
+            for i,j in enumerate(seats):f[i][j]=values[i]
+        d=tac[0]-tac[1]
+        p=min(.6,.4+.005*abs(d))
+        u=W.roll('双方指挥战术',lambda r:r.random(),lambda v:'无影响' if v>=p else pair[0 if v<p*min(.9,max(.1,.5+.01*d)) else 1]['name']+' 占优',dual=True)
+        adv=None
+        c['expected_igl']+=p
+        if u<p:
+            adv=0 if u<p*min(.9,max(.1,.5+.01*d)) else 1
+            c['igl']+=1
+        def prob(loss):
+            strength=[]
+            for i in range(2):
+                delta=sum(v*(f[i][j]-1) for j,v in enumerate(teams[i]))
+                if i==0: delta-=teams[0][me]*loss
+                power=base[i]+.016*delta
+                assert power>0
+                strength.append(power*(1+min(.08,tac[i]/1000) if i==adv else 1))
+            return strength[0]**2/sum(a*a for a in strength)
+        prob1=prob(0)
+        a=W.roll('上半场',lambda r:sum(r.random()<prob1 for _ in range(mr)),lambda n:f'{n}:{mr-n}')
+        b=mr-a
+        half=(a,b)
+        loss=0
+        if mental<70 and big<70 and 2*a<mr:
+            c['eligible']+=1
+            risk=min(.85,.3+.1*sum(max(0,6-int(v//10)) for v in (mental,big))+.15*(3*a<=mr))
+            c['expected_break']+=risk
+            if W.test('心态',risk,'失守','稳住'):
+                c['break']+=1
+                loss=min(.1,f[0][me]-.30)
+        p2=prob(loss)
+        goal=mr+1
+        ot=0
+        while True:
+            def half_score(r):
+                left,right=a,b
+                while max(left,right)<goal and (left,right)!=(goal-1,goal-1):
+                    if r.random()<p2:left+=1
+                    else:right+=1
+                return left,right
+            a,b=W.roll(f'加时 {ot}' if ot else '下半场',half_score,lambda t:f'{t[0]}:{t[1]}')
+            if max(a,b)==goal:break
+            ot+=1
+            goal+=3
+        assert max(a,b)==mr+1+3*ot and min(a,b)<=goal-2 and (not ot or min(a,b)>=goal-4)
+        c['ot']+=int(ot>0)
+        c['maps']+=1
+        c['mapwin']+=int(a>b)
+        start=f[0][me]
+        f[0][me]=start-loss*(a+b-mr)/(a+b)
+        return dict(half=half,score=(a,b),ot=ot,adv=adv,hero_first=start,
+                    hero_second=round(start-loss,2),performance=f)
+
+    def play(self,num,y,e,pair,plan,active,power,me,x,log):
+        key=y,pair[1]['key']
+        base=(power,self.rank.refs[key])
+        teams=(active,self.rank.final_values[key])
+        tac=(x[5]/10 if pair[0]['players'][me]['IGL'] else 75,75)
+        mr=15 if y<=2023 else 12
+        bo=len(plan['maps'])
+        need=bo//2+1
+        wins=[0,0]
+        order=[sorted(range(5),key=lambda j:t['players'][j]['T']!='主狙') for t in pair]
+        history=[]
+        for name in plan['maps']:
+            W.show(e,name,'系列比分',*wins)
+            g=self.game(mr,teams,base,me,x,tac,order,pair)
+            g['map']=name
+            history.append(g)
+            a,b=g['score']
+            wins[int(a<b)]+=1
+            if max(wins)==need:break
+        assert max(wins)==need and sum(wins)==len(history)
+        W.show('最终比分',*wins,'冠军' if wins[0]==need else '亚军')
+        win=int(wins[0]==need)
+        self.c['series']+=1
+        self.c['win']+=win
+        self.c['unused']+=bo-len(history)
+        self.c['full']+=int(bo==len(history))
+        gap=base[0]-base[1]
+        band=('<-4','-4~-2','-2~0','0~2','2~4','4+')[sum(gap>=v for v in (-4,-2,0,2,4))]
+        for label in (f'BO{bo}',band):
+            row=self.dist[label]
+            row['n']+=1
+            row['win']+=win
+            row[len(history)]+=1
+        if bo not in self.examples:
+            self.examples[bo]=f"{num} {e} {pair[0]['name']} {wins[0]}-{wins[1]} {pair[1]['name']} "+' '.join(
+                f"{g['map']} {g['score'][0]}:{g['score'][1]}" for g in history)
+        if log:
+            print(json.dumps(dict(stage='major_series',career=num,event=e,wins=wins,
+                 teams=[t['key'] for t in pair],maps=history),ensure_ascii=False),file=log)
+        self.highlights.record(num,e,pair,teams,wins,history,mr,log)
+        return wins,history
+
+    def report(self,total,slots):
+        c=self.c
+        assert c['series']==total and c['maps']+c['unused']==slots and c[12]+c[15]==c['maps']
+        assert sum(self.dist[k]['n'] for k in ('BO3','BO5'))==total
+        print('Major逐图',f"决赛={total} 冠军={c['win']} 亚军={total-c['win']} 夺冠率={c['win']/max(total,1):.2%}")
+        print(f"已打={c['maps']} 未打={c['unused']} MR15={c[15]} MR12={c[12]} 加时图={c['ot']} 单图胜={c['mapwin']} 打满={c['full']}")
+        print(f"战术影响={c['igl']} 期望={c['expected_igl']:.1f} 心态判定={c['eligible']} 失守={c['break']} 期望={c['expected_break']:.1f}")
+        print('分组 决赛 冠军 夺冠率 2图 3图 4图 5图')
+        for k in ('BO3','BO5','<-4','-4~-2','-2~0','0~2','2~4','4+'):
+            t=self.dist[k]
+            print(k,t['n'],t['win'],f"{t['win']/max(1,t['n']):.2%}",*[t[j] for j in range(2,6)])
+        for line in self.examples.values():print(line)
+        print('Major逐图结束')
+        self.highlights.report(total)

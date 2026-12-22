@@ -1,0 +1,641 @@
+﻿id,stage,team,flag,placement
+2016_Columbus,1,Luminosity,Brazil,1st
+2016_Columbus,1,Natus Vincere,Europe,2nd
+2016_Columbus,1,Liquid,United States,3-4th
+2016_Columbus,1,Astralis,Denmark,3-4th
+2016_Columbus,1,CLG,United States,5-8th
+2016_Columbus,1,fnatic,Sweden,5-8th
+2016_Columbus,1,Ninjas in Pyjamas,Sweden,5-8th
+2016_Columbus,1,Virtus.pro,Poland,5-8th
+2016_Columbus,1,Gambit,Russia,9-12th
+2016_Columbus,1,MOUZ,Germany,9-12th
+2016_Columbus,1,FaZe,Europe,9-12th
+2016_Columbus,1,G2,France,9-12th
+2016_Columbus,1,Cloud9,United States,13-16th
+2016_Columbus,1,Envy,France,13-16th
+2016_Columbus,1,Splyce,United States,13-16th
+2016_Columbus,1,FlipSid3,Ukraine,13-16th
+2016_Columbus,0,G2,France,1-4th
+2016_Columbus,0,MOUZ,Germany,1-4th
+2016_Columbus,0,Splyce,United States,1-4th
+2016_Columbus,0,Gambit,Russia,1-4th
+2016_Columbus,0,Cloud9,United States,5-8th
+2016_Columbus,0,CLG,United States,5-8th
+2016_Columbus,0,Liquid,United States,5-8th
+2016_Columbus,0,FlipSid3,Ukraine,5-8th
+2016_Columbus,0,Renegades,Australia,9-12th
+2016_Columbus,0,Vexed,Poland,9-12th
+2016_Columbus,0,HellRaisers,Europe,9-12th
+2016_Columbus,0,Tempo Storm,Brazil,9-12th
+2016_Columbus,0,Selfless,United States,13-16th
+2016_Columbus,0,YP,Europe,13-16th
+2016_Columbus,0,SK,Denmark,13-16th
+2016_Columbus,0,Dignitas,Denmark,13-16th
+2016_Cologne,1,SK,Brazil,1st
+2016_Cologne,1,Liquid,United States,2nd
+2016_Cologne,1,fnatic,Sweden,3-4th
+2016_Cologne,1,Virtus.pro,Poland,3-4th
+2016_Cologne,1,FlipSid3,Ukraine,5-8th
+2016_Cologne,1,Natus Vincere,Europe,5-8th
+2016_Cologne,1,Gambit,Russia,5-8th
+2016_Cologne,1,Astralis,Denmark,5-8th
+2016_Cologne,1,Ninjas in Pyjamas,Sweden,9-12th
+2016_Cologne,1,MOUZ,Germany,9-12th
+2016_Cologne,1,Dignitas,Denmark,9-12th
+2016_Cologne,1,FaZe,Europe,9-12th
+2016_Cologne,1,Envy,France,13-16th
+2016_Cologne,1,G2,France,13-16th
+2016_Cologne,1,OpTic,Canada,13-16th
+2016_Cologne,1,CLG,United States,13-16th
+2016_Cologne,0,MOUZ,Germany,1-2nd
+2016_Cologne,0,FaZe,Europe,1-2nd
+2016_Cologne,0,OpTic,Canada,3-5th
+2016_Cologne,0,Gambit,Russia,3-5th
+2016_Cologne,0,Envy,France,3-5th
+2016_Cologne,0,Dignitas,Denmark,6-8th
+2016_Cologne,0,FlipSid3,Ukraine,6-8th
+2016_Cologne,0,G2,France,6-8th
+2016_Cologne,0,TYLOO,China,9-11th
+2016_Cologne,0,HellRaisers,Europe,9-11th
+2016_Cologne,0,Cloud9,United States,9-11th
+2016_Cologne,0,Renegades,Australia,12-14th
+2016_Cologne,0,Splyce,United States,12-14th
+2016_Cologne,0,Immortals,Brazil,12-14th
+2016_Cologne,0,FLuffy Gangsters,Russia,15-16th
+2016_Cologne,0,Empire,Russia,15-16th
+2017_Atlanta,1,Astralis,Denmark,1st
+2017_Atlanta,1,Virtus.pro,Poland,2nd
+2017_Atlanta,1,SK,Brazil,3-4th
+2017_Atlanta,1,fnatic,Sweden,3-4th
+2017_Atlanta,1,Natus Vincere,Europe,5-8th
+2017_Atlanta,1,Gambit,Kazakhstan,5-8th
+2017_Atlanta,1,FaZe,Europe,5-8th
+2017_Atlanta,1,North,Denmark,5-8th
+2017_Atlanta,1,Liquid,United States,9-11th
+2017_Atlanta,1,GODSENT,Sweden,9-11th
+2017_Atlanta,1,Envy,France,9-11th
+2017_Atlanta,1,MOUZ,Europe,12-14th
+2017_Atlanta,1,G2,France,12-14th
+2017_Atlanta,1,OpTic,North America,12-14th
+2017_Atlanta,1,HellRaisers,Europe,15-16th
+2017_Atlanta,1,FlipSid3,Russia,15-16th
+2017_Atlanta,0,FaZe,Europe,1-2nd
+2017_Atlanta,0,GODSENT,Sweden,1-2nd
+2017_Atlanta,0,MOUZ,Europe,3-5th
+2017_Atlanta,0,OpTic,North America,3-5th
+2017_Atlanta,0,Dignitas,Denmark,3-5th
+2017_Atlanta,0,G2,France,6-8th
+2017_Atlanta,0,HellRaisers,Europe,6-8th
+2017_Atlanta,0,Envy,France,6-8th
+2017_Atlanta,0,Vega Squadron,Russia,9-11th
+2017_Atlanta,0,Cloud9,United States,9-11th
+2017_Atlanta,0,Immortals,Brazil,9-11th
+2017_Atlanta,0,Ninjas in Pyjamas,Sweden,12-14th
+2017_Atlanta,0,TYLOO,China,12-14th
+2017_Atlanta,0,CLG,United States,12-14th
+2017_Atlanta,0,Renegades,Australia,15-16th
+2017_Atlanta,0,Spirit,Russia,15-16th
+2017_Krakow,1,Gambit,Kazakhstan,1st
+2017_Krakow,1,Immortals,Brazil,2nd
+2017_Krakow,1,Virtus.pro,Poland,3-4th
+2017_Krakow,1,Astralis,Denmark,3-4th
+2017_Krakow,1,SK,Brazil,5-8th
+2017_Krakow,1,fnatic,Sweden,5-8th
+2017_Krakow,1,BIG,Germany,5-8th
+2017_Krakow,1,North,Denmark,5-8th
+2017_Krakow,1,Cloud9,United States,9-11th
+2017_Krakow,1,FlipSid3,Russia,9-11th
+2017_Krakow,1,G2,France,9-11th
+2017_Krakow,1,MOUZ,Europe,12-14th
+2017_Krakow,1,Natus Vincere,Europe,12-14th
+2017_Krakow,1,PENTA,Europe,12-14th
+2017_Krakow,1,Vega Squadron,Russia,15-16th
+2017_Krakow,1,FaZe,Europe,15-16th
+2017_Krakow,0,MOUZ,Europe,1-2nd
+2017_Krakow,0,G2,France,1-2nd
+2017_Krakow,0,PENTA,Europe,3-5th
+2017_Krakow,0,Cloud9,United States,3-5th
+2017_Krakow,0,BIG,Germany,3-5th
+2017_Krakow,0,Vega Squadron,Russia,6-8th
+2017_Krakow,0,Immortals,Brazil,6-8th
+2017_Krakow,0,FlipSid3,Russia,6-8th
+2017_Krakow,0,HellRaisers,Europe,9-11th
+2017_Krakow,0,Dignitas,Norway,9-11th
+2017_Krakow,0,Liquid,United States,9-11th
+2017_Krakow,0,TYLOO,China,12-14th
+2017_Krakow,0,Renegades,Australia,12-14th
+2017_Krakow,0,GODSENT,Sweden,12-14th
+2017_Krakow,0,OpTic,United States,15-16th
+2017_Krakow,0,Tengri,Kazakhstan,15-16th
+2018_Boston,1,Cloud9,United States,1-2nd
+2018_Boston,1,G2,France,1-2nd
+2018_Boston,1,Vega Squadron,Russia,3-5th
+2018_Boston,1,FaZe,Europe,3-5th
+2018_Boston,1,Space Soldiers,Türkiye,3-5th
+2018_Boston,1,MOUZ,Europe,6-8th
+2018_Boston,1,Natus Vincere,Ukraine,6-8th
+2018_Boston,1,Quantum Bellator Fire,Russia,6-8th
+2018_Boston,1,Liquid,United States,9th
+2018_Boston,1,AVANGAR,Kazakhstan,10th
+2018_Boston,1,Renegades,Australia,11th
+2018_Boston,1,Misfits,United States,12-14th
+2018_Boston,1,Envy,France,12-14th
+2018_Boston,1,Sprout,Germany,12-14th
+2018_Boston,1,FlipSid3,Russia,15-16th
+2018_Boston,1,Flash,China,15-16th
+2018_Boston,2,Cloud9,United States,1st
+2018_Boston,2,FaZe,Europe,2nd
+2018_Boston,2,Natus Vincere,Ukraine,3-4th
+2018_Boston,2,SK,Brazil,3-4th
+2018_Boston,2,MOUZ,Europe,5-8th
+2018_Boston,2,fnatic,Sweden,5-8th
+2018_Boston,2,Quantum Bellator Fire,Russia,5-8th
+2018_Boston,2,G2,France,5-8th
+2018_Boston,2,Vega Squadron,Russia,9-11th
+2018_Boston,2,Gambit,Kazakhstan,9-11th
+2018_Boston,2,Space Soldiers,Türkiye,9-11th
+2018_Boston,2,Astralis,Denmark,12-14th
+2018_Boston,2,Liquid,United States,12-14th
+2018_Boston,2,BIG,Germany,12-14th
+2018_Boston,2,Virtus.pro,Poland,15-16th
+2018_Boston,2,North,Denmark,15-16th
+2018_London,1,Ninjas in Pyjamas,Sweden,1-2nd
+2018_London,1,Liquid,North America,1-2nd
+2018_London,1,Complexity,North America,3-5th
+2018_London,1,HellRaisers,Europe,3-5th
+2018_London,1,Astralis,Denmark,3-5th
+2018_London,1,TYLOO,China,6-8th
+2018_London,1,BIG,Germany,6-8th
+2018_London,1,Vega Squadron,Russia,6-8th
+2018_London,1,OpTic,Denmark,9-11th
+2018_London,1,Spirit,Russia,9-11th
+2018_London,1,North,Denmark,9-11th
+2018_London,1,Renegades,Australia,12-14th
+2018_London,1,Gambit,Kazakhstan,12-14th
+2018_London,1,Rogue,United States,12-14th
+2018_London,1,Virtus.pro,Poland,15-16th
+2018_London,1,Space Soldiers,Türkiye,15-16th
+2018_London,2,Astralis,Denmark,1st
+2018_London,2,Natus Vincere,Ukraine,2nd
+2018_London,2,Liquid,North America,3-4th
+2018_London,2,MIBR,Brazil,3-4th
+2018_London,2,FaZe,Europe,5-8th
+2018_London,2,Complexity,North America,5-8th
+2018_London,2,BIG,Germany,5-8th
+2018_London,2,HellRaisers,Europe,5-8th
+2018_London,2,Ninjas in Pyjamas,Sweden,9-11th
+2018_London,2,G2,France,9-11th
+2018_London,2,fnatic,Sweden,9-11th
+2018_London,2,Vega Squadron,Russia,12-14th
+2018_London,2,TYLOO,China,12-14th
+2018_London,2,Cloud9,United States,12-14th
+2018_London,2,MOUZ,Europe,15-16th
+2018_London,2,Winstrike,Russia,15-16th
+2019_Katowice,1,NRG,United States,1-2nd
+2019_Katowice,1,Renegades,Australia,1-2nd
+2019_Katowice,1,ENCE,Finland,3-5th
+2019_Katowice,1,AVANGAR,Kazakhstan,3-5th
+2019_Katowice,1,Vitality,France,3-5th
+2019_Katowice,1,Ninjas in Pyjamas,Sweden,6-8th
+2019_Katowice,1,Cloud9,United States,6-8th
+2019_Katowice,1,G2,France,6-8th
+2019_Katowice,1,TYLOO,China,9-11th
+2019_Katowice,1,ViCi,China,9-11th
+2019_Katowice,1,Winstrike,Russia,9-11th
+2019_Katowice,1,fnatic,Sweden,12-14th
+2019_Katowice,1,FURIA,Brazil,12-14th
+2019_Katowice,1,Vega Squadron,Russia,12-14th
+2019_Katowice,1,Spirit,Russia,15-16th
+2019_Katowice,1,Grayhound,Australia,15-16th
+2019_Katowice,2,Astralis,Denmark,1st
+2019_Katowice,2,ENCE,Finland,2nd
+2019_Katowice,2,Natus Vincere,Ukraine,3-4th
+2019_Katowice,2,MIBR,Brazil,3-4th
+2019_Katowice,2,Ninjas in Pyjamas,Sweden,5-8th
+2019_Katowice,2,Renegades,Australia,5-8th
+2019_Katowice,2,FaZe,Europe,5-8th
+2019_Katowice,2,Liquid,United States,5-8th
+2019_Katowice,2,Cloud9,United States,9-11th
+2019_Katowice,2,AVANGAR,Kazakhstan,9-11th
+2019_Katowice,2,Vitality,France,9-11th
+2019_Katowice,2,Complexity,North America,12-14th
+2019_Katowice,2,HellRaisers,Europe,12-14th
+2019_Katowice,2,G2,France,12-14th
+2019_Katowice,2,NRG,United States,15-16th
+2019_Katowice,2,BIG,Germany,15-16th
+2019_Berlin,1,North,Denmark,1-2nd
+2019_Berlin,1,MOUZ,Europe,1-2nd
+2019_Berlin,1,G2,France,3-5th
+2019_Berlin,1,CR4ZY,Europe,3-5th
+2019_Berlin,1,NRG,United States,3-5th
+2019_Berlin,1,AVANGAR,Kazakhstan,6-8th
+2019_Berlin,1,DreamEaters,Russia,6-8th
+2019_Berlin,1,Vitality,France,6-8th
+2019_Berlin,1,FORZE,Russia,9-11th
+2019_Berlin,1,Syman,Europe,9-11th
+2019_Berlin,1,Grayhound,Australia,9-11th
+2019_Berlin,1,FURIA,Brazil,12-14th
+2019_Berlin,1,Complexity,United States,12-14th
+2019_Berlin,1,HellRaisers,Europe,12-14th
+2019_Berlin,1,TYLOO,China,15-16th
+2019_Berlin,1,INTZ,Brazil,15-16th
+2019_Berlin,2,Astralis,Denmark,1st
+2019_Berlin,2,AVANGAR,Kazakhstan,2nd
+2019_Berlin,2,Renegades,Australia,3-4th
+2019_Berlin,2,NRG,United States,3-4th
+2019_Berlin,2,Natus Vincere,Russia,5-8th
+2019_Berlin,2,ENCE,Finland,5-8th
+2019_Berlin,2,Vitality,France,5-8th
+2019_Berlin,2,Liquid,United States,5-8th
+2019_Berlin,2,MOUZ,Europe,9-11th
+2019_Berlin,2,CR4ZY,Europe,9-11th
+2019_Berlin,2,G2,France,9-11th
+2019_Berlin,2,FaZe,Europe,12-14th
+2019_Berlin,2,North,Denmark,12-14th
+2019_Berlin,2,MIBR,Brazil,12-14th
+2019_Berlin,2,Ninjas in Pyjamas,Sweden,15-16th
+2019_Berlin,2,DreamEaters,Russia,15-16th
+2021_Stockholm,1,Copenhagen Flames,Denmark,1-2nd
+2021_Stockholm,1,FaZe,Europe,1-2nd
+2021_Stockholm,1,ENCE,Europe,3-5th
+2021_Stockholm,1,Virtus.pro,Europe,3-5th
+2021_Stockholm,1,Entropiq,Russia,3-5th
+2021_Stockholm,1,Astralis,Denmark,6-8th
+2021_Stockholm,1,MOUZ,Europe,6-8th
+2021_Stockholm,1,HEROIC,Denmark,6-8th
+2021_Stockholm,1,Spirit,Russia,9-11th
+2021_Stockholm,1,BIG,Germany,9-11th
+2021_Stockholm,1,Movistar Riders,Spain,9-11th
+2021_Stockholm,1,Renegades,Australia,12-14th
+2021_Stockholm,1,paiN,Brazil,12-14th
+2021_Stockholm,1,TYLOO,China,12-14th
+2021_Stockholm,1,Sharks,Brazil,15-16th
+2021_Stockholm,1,GODSENT,Brazil,15-16th
+2021_Stockholm,2,Natus Vincere,Russia,1st
+2021_Stockholm,2,G2,Europe,2nd
+2021_Stockholm,2,Gambit,Russia,3-4th
+2021_Stockholm,2,HEROIC,Denmark,3-4th
+2021_Stockholm,2,Vitality,France,5-8th
+2021_Stockholm,2,FURIA,Brazil,5-8th
+2021_Stockholm,2,Ninjas in Pyjamas,Sweden,5-8th
+2021_Stockholm,2,Virtus.pro,Europe,5-8th
+2021_Stockholm,2,Copenhagen Flames,Denmark,9-11th
+2021_Stockholm,2,FaZe,Europe,9-11th
+2021_Stockholm,2,Entropiq,Russia,9-11th
+2021_Stockholm,2,MOUZ,Europe,12-14th
+2021_Stockholm,2,Astralis,Denmark,12-14th
+2021_Stockholm,2,Liquid,United States,12-14th
+2021_Stockholm,2,ENCE,Europe,15-16th
+2021_Stockholm,2,Evil Geniuses,North America,15-16th
+2022_Antwerp,1,G2,Europe,1-2nd
+2022_Antwerp,1,Vitality,France,1-2nd
+2022_Antwerp,1,ENCE,Europe,3-5th
+2022_Antwerp,1,Spirit,Russia,3-5th
+2022_Antwerp,1,Outsiders,Europe,3-5th
+2022_Antwerp,1,Imperial,Brazil,6-8th
+2022_Antwerp,1,Bad News Eagles,Kosovo,6-8th
+2022_Antwerp,1,Liquid,United States,6-8th
+2022_Antwerp,1,FORZE,Russia,9-11th
+2022_Antwerp,1,Astralis,Denmark,9-11th
+2022_Antwerp,1,MIBR,Brazil,9-11th
+2022_Antwerp,1,Complexity,United States,12-14th
+2022_Antwerp,1,Eternal Fire,Türkiye,12-14th
+2022_Antwerp,1,IHC,Mongolia,12-14th
+2022_Antwerp,1,9z,South America,15-16th
+2022_Antwerp,1,Renegades,Australia,15-16th
+2022_Antwerp,2,FaZe,Europe,1st
+2022_Antwerp,2,Natus Vincere,Russia,2nd
+2022_Antwerp,2,ENCE,Europe,3-4th
+2022_Antwerp,2,Spirit,Russia,3-4th
+2022_Antwerp,2,HEROIC,Denmark,5-8th
+2022_Antwerp,2,Copenhagen Flames,Denmark,5-8th
+2022_Antwerp,2,FURIA,Brazil,5-8th
+2022_Antwerp,2,Ninjas in Pyjamas,Sweden,5-8th
+2022_Antwerp,2,G2,Europe,9-11th
+2022_Antwerp,2,Vitality,France,9-11th
+2022_Antwerp,2,Imperial,Brazil,9-11th
+2022_Antwerp,2,BIG,Germany,12-14th
+2022_Antwerp,2,Cloud9,Russia,12-14th
+2022_Antwerp,2,Outsiders,Europe,12-14th
+2022_Antwerp,2,Bad News Eagles,Kosovo,15-16th
+2022_Antwerp,2,Liquid,United States,15-16th
+2022_Rio,1,Bad News Eagles,Kosovo,1-2nd
+2022_Rio,1,MOUZ,Europe,1-2nd
+2022_Rio,1,FURIA,Brazil,3-5th
+2022_Rio,1,Outsiders,Russia,3-5th
+2022_Rio,1,BIG,Germany,3-5th
+2022_Rio,1,fnatic,Europe,6-8th
+2022_Rio,1,Cloud9,Russia,6-8th
+2022_Rio,1,Vitality,Europe,6-8th
+2022_Rio,1,9z,South America,9-11th
+2022_Rio,1,GamerLegion,Europe,9-11th
+2022_Rio,1,OG,Europe,9-11th
+2022_Rio,1,Evil Geniuses,North America,12-14th
+2022_Rio,1,Grayhound,Australia,12-14th
+2022_Rio,1,IHC,Mongolia,12-14th
+2022_Rio,1,Imperial,Brazil,15-16th
+2022_Rio,1,00NATION,Brazil,15-16th
+2022_Rio,2,Outsiders,Russia,1st
+2022_Rio,2,HEROIC,Denmark,2nd
+2022_Rio,2,FURIA,Brazil,3-4th
+2022_Rio,2,MOUZ,Europe,3-4th
+2022_Rio,2,Natus Vincere,Ukraine,5-8th
+2022_Rio,2,Spirit,Russia,5-8th
+2022_Rio,2,Cloud9,Russia,5-8th
+2022_Rio,2,fnatic,Europe,5-8th
+2022_Rio,2,Liquid,United States,9-11th
+2022_Rio,2,BIG,Germany,9-11th
+2022_Rio,2,ENCE,Europe,9-11th
+2022_Rio,2,Sprout,Denmark,12-14th
+2022_Rio,2,Vitality,Europe,12-14th
+2022_Rio,2,Bad News Eagles,Kosovo,12-14th
+2022_Rio,2,Ninjas in Pyjamas,Sweden,15-16th
+2022_Rio,2,FaZe,Europe,15-16th
+2023_Paris,1,ENCE,Europe,1-2nd
+2023_Paris,1,G2,Europe,1-2nd
+2023_Paris,1,Apeks,Europe,3-5th
+2023_Paris,1,FaZe,Europe,3-5th
+2023_Paris,1,Ninjas in Pyjamas,Europe,3-5th
+2023_Paris,1,Monte,Ukraine,6-8th
+2023_Paris,1,Liquid,United States,6-8th
+2023_Paris,1,GamerLegion,Europe,6-8th
+2023_Paris,1,FORZE,Russia,9-11th
+2023_Paris,1,Grayhound,Australia,9-11th
+2023_Paris,1,paiN,Brazil,9-11th
+2023_Paris,1,Complexity,North America,12-14th
+2023_Paris,1,The MongolZ,Mongolia,12-14th
+2023_Paris,1,OG,Europe,12-14th
+2023_Paris,1,MOUZ,Europe,15-16th
+2023_Paris,1,Fluxo,Brazil,15-16th
+2023_Paris,2,Vitality,Europe,1st
+2023_Paris,2,GamerLegion,Europe,2nd
+2023_Paris,2,Apeks,Europe,3-4th
+2023_Paris,2,HEROIC,Denmark,3-4th
+2023_Paris,2,Liquid,United States,5-8th
+2023_Paris,2,Monte,Ukraine,5-8th
+2023_Paris,2,Into the Breach,Europe,5-8th
+2023_Paris,2,FaZe,Europe,5-8th
+2023_Paris,2,Natus Vincere,Ukraine,9-11th
+2023_Paris,2,fnatic,Europe,9-11th
+2023_Paris,2,Ninjas in Pyjamas,Europe,9-11th
+2023_Paris,2,ENCE,Europe,12-14th
+2023_Paris,2,Bad News Eagles,Kosovo,12-14th
+2023_Paris,2,G2,Europe,12-14th
+2023_Paris,2,9INE,Poland,15-16th
+2023_Paris,2,FURIA,Brazil,15-16th
+2024_Copenhagen,1,Cloud9,Russia,1-2nd
+2024_Copenhagen,1,HEROIC,Denmark,1-2nd
+2024_Copenhagen,1,ECSTATIC,Denmark,3-5th
+2024_Copenhagen,1,paiN,Brazil,3-5th
+2024_Copenhagen,1,Eternal Fire,Türkiye,3-5th
+2024_Copenhagen,1,FURIA,Brazil,6-8th
+2024_Copenhagen,1,Imperial,Brazil,6-8th
+2024_Copenhagen,1,The MongolZ,Mongolia,6-8th
+2024_Copenhagen,1,SAW,Portugal,9-11th
+2024_Copenhagen,1,GamerLegion,Europe,9-11th
+2024_Copenhagen,1,Legacy,Brazil,9-11th
+2024_Copenhagen,1,ENCE,Poland,12-14th
+2024_Copenhagen,1,Apeks,Europe,12-14th
+2024_Copenhagen,1,Lynn Vision,China,12-14th
+2024_Copenhagen,1,KOI,Europe,15-16th
+2024_Copenhagen,1,AMKAL,Russia,15-16th
+2024_Copenhagen,2,Natus Vincere,Europe,1st
+2024_Copenhagen,2,FaZe,Europe,2nd
+2024_Copenhagen,2,G2,Europe,3-4th
+2024_Copenhagen,2,Vitality,Europe,3-4th
+2024_Copenhagen,2,MOUZ,Europe,5-8th
+2024_Copenhagen,2,Eternal Fire,Türkiye,5-8th
+2024_Copenhagen,2,Spirit,Russia,5-8th
+2024_Copenhagen,2,Cloud9,Russia,5-8th
+2024_Copenhagen,2,paiN,Brazil,9-11th
+2024_Copenhagen,2,Virtus.pro,Russia,9-11th
+2024_Copenhagen,2,Complexity,United States,9-11th
+2024_Copenhagen,2,HEROIC,Denmark,12-14th
+2024_Copenhagen,2,ECSTATIC,Denmark,12-14th
+2024_Copenhagen,2,Imperial,Brazil,12-14th
+2024_Copenhagen,2,FURIA,Brazil,15-16th
+2024_Copenhagen,2,The MongolZ,Mongolia,15-16th
+2024_Shanghai,1,The MongolZ,Mongolia,1-2nd
+2024_Shanghai,1,Liquid,Other,1-2nd
+2024_Shanghai,1,GamerLegion,Europe,3-5th
+2024_Shanghai,1,paiN,Brazil,3-5th
+2024_Shanghai,1,FURIA,Brazil,3-5th
+2024_Shanghai,1,Wildcard,Other,6-8th
+2024_Shanghai,1,MIBR,Brazil,6-8th
+2024_Shanghai,1,BIG,Germany,6-8th
+2024_Shanghai,1,Passion UA,Ukraine,9-11th
+2024_Shanghai,1,FlyQuest,Australia,9-11th
+2024_Shanghai,1,Complexity,United States,9-11th
+2024_Shanghai,1,Virtus.pro,Russia,12-14th
+2024_Shanghai,1,Cloud9,Russia,12-14th
+2024_Shanghai,1,Rare Atom,China,12-14th
+2024_Shanghai,1,Imperial,Brazil,15-16th
+2024_Shanghai,1,fnatic,Europe,15-16th
+2024_Shanghai,2,Spirit,Russia,1st
+2024_Shanghai,2,FaZe,Europe,2nd
+2024_Shanghai,2,G2,Europe,3-4th
+2024_Shanghai,2,MOUZ,Europe,3-4th
+2024_Shanghai,2,Vitality,Europe,5-8th
+2024_Shanghai,2,HEROIC,Europe,5-8th
+2024_Shanghai,2,Liquid,Other,5-8th
+2024_Shanghai,2,The MongolZ,Mongolia,5-8th
+2024_Shanghai,2,FURIA,Brazil,9-11th
+2024_Shanghai,2,Natus Vincere,Europe,9-11th
+2024_Shanghai,2,MIBR,Brazil,9-11th
+2024_Shanghai,2,paiN,Brazil,12-14th
+2024_Shanghai,2,GamerLegion,Europe,12-14th
+2024_Shanghai,2,3DMAX,France,12-14th
+2024_Shanghai,2,BIG,Germany,15-16th
+2024_Shanghai,2,Wildcard,Other,15-16th
+2025_Austin,1,B8,Ukraine,1-2nd
+2025_Austin,1,HEROIC,Europe,1-2nd
+2025_Austin,1,Nemiga,Russia,3-5th
+2025_Austin,1,BETBOOM,Russia,3-5th
+2025_Austin,1,OG,Denmark,3-5th
+2025_Austin,1,TYLOO,China,6-8th
+2025_Austin,1,Legacy,Brazil,6-8th
+2025_Austin,1,Lynn Vision,China,6-8th
+2025_Austin,1,FlyQuest,Australia,9-11th
+2025_Austin,1,Wildcard,Other,9-11th
+2025_Austin,1,NRG,United States,9-11th
+2025_Austin,1,Chinggis Warriors,Mongolia,12-14th
+2025_Austin,1,Imperial,Brazil,12-14th
+2025_Austin,1,Complexity,United States,12-14th
+2025_Austin,1,Fluxo,Brazil,15-16th
+2025_Austin,1,Metizport,Sweden,15-16th
+2025_Austin,2,Virtus.pro,Russia,1-2nd
+2025_Austin,2,Legacy,Brazil,1-2nd
+2025_Austin,2,3DMAX,France,3-5th
+2025_Austin,2,FURIA,Brazil,3-5th
+2025_Austin,2,paiN,Brazil,3-5th
+2025_Austin,2,FaZe,Europe,6-8th
+2025_Austin,2,Lynn Vision,China,6-8th
+2025_Austin,2,Nemiga,Russia,6-8th
+2025_Austin,2,MIBR,Brazil,9-11th
+2025_Austin,2,B8,Ukraine,9-11th
+2025_Austin,2,HEROIC,Europe,9-11th
+2025_Austin,2,Falcons,Europe,12-14th
+2025_Austin,2,TYLOO,China,12-14th
+2025_Austin,2,M80,United States,12-14th
+2025_Austin,2,OG,Denmark,15-16th
+2025_Austin,2,BETBOOM,Russia,15-16th
+2025_Austin,3,Vitality,Europe,1st
+2025_Austin,3,The MongolZ,Mongolia,2nd
+2025_Austin,3,paiN,Brazil,3-4th
+2025_Austin,3,MOUZ,Europe,3-4th
+2025_Austin,3,FaZe,Europe,5-8th
+2025_Austin,3,Natus Vincere,Europe,5-8th
+2025_Austin,3,FURIA,Brazil,5-8th
+2025_Austin,3,Spirit,Russia,5-8th
+2025_Austin,3,Virtus.pro,Russia,9-11th
+2025_Austin,3,G2,Europe,9-11th
+2025_Austin,3,Legacy,Brazil,9-11th
+2025_Austin,3,Aurora,Türkiye,12-14th
+2025_Austin,3,3DMAX,France,12-14th
+2025_Austin,3,Lynn Vision,China,12-14th
+2025_Austin,3,Liquid,Other,15-16th
+2025_Austin,3,Nemiga,Russia,15-16th
+2025_Budapest,1,FlyQuest,Australia,1-2nd
+2025_Budapest,1,M80,North America,1-2nd
+2025_Budapest,1,fnatic,Ukraine,3-5th
+2025_Budapest,1,B8,Ukraine,3-5th
+2025_Budapest,1,Ninjas in Pyjamas,Europe,3-5th
+2025_Budapest,1,PARIVISION,Russia,6-8th
+2025_Budapest,1,Imperial,Brazil,6-8th
+2025_Budapest,1,FaZe,Europe,6-8th
+2025_Budapest,1,Legacy,Brazil,9-11th
+2025_Budapest,1,NRG,North America,9-11th
+2025_Budapest,1,Fluxo,Brazil,9-11th
+2025_Budapest,1,GamerLegion,Europe,12-14th
+2025_Budapest,1,The Huns,Mongolia,12-14th
+2025_Budapest,1,RED Canids,Brazil,12-14th
+2025_Budapest,1,Lynn Vision,China,15-16th
+2025_Budapest,1,Rare Atom,China,15-16th
+2025_Budapest,2,Natus Vincere,Europe,1-2nd
+2025_Budapest,2,FaZe,Europe,1-2nd
+2025_Budapest,2,B8,Ukraine,3-5th
+2025_Budapest,2,Imperial,Brazil,3-5th
+2025_Budapest,2,PARIVISION,Russia,3-5th
+2025_Budapest,2,3DMAX,France,6-8th
+2025_Budapest,2,Liquid,Other,6-8th
+2025_Budapest,2,Passion UA,Other,6-8th
+2025_Budapest,2,Ninjas in Pyjamas,Europe,9-11th
+2025_Budapest,2,Astralis,Denmark,9-11th
+2025_Budapest,2,M80,North America,9-11th
+2025_Budapest,2,TYLOO,China,12-14th
+2025_Budapest,2,Aurora,Türkiye,12-14th
+2025_Budapest,2,fnatic,Ukraine,12-14th
+2025_Budapest,2,MIBR,Brazil,15-16th
+2025_Budapest,2,FlyQuest,Australia,15-16th
+2025_Budapest,3,Vitality,Europe,1st
+2025_Budapest,3,FaZe,Europe,2nd
+2025_Budapest,3,Natus Vincere,Europe,3-4th
+2025_Budapest,3,Spirit,Russia,3-4th
+2025_Budapest,3,FURIA,Brazil,5-8th
+2025_Budapest,3,MOUZ,Europe,5-8th
+2025_Budapest,3,The MongolZ,Mongolia,5-8th
+2025_Budapest,3,Falcons,Europe,5-8th
+2025_Budapest,3,G2,Europe,9-11th
+2025_Budapest,3,Passion UA,Other,9-11th
+2025_Budapest,3,B8,Ukraine,9-11th
+2025_Budapest,3,3DMAX,France,12-14th
+2025_Budapest,3,Imperial,Brazil,12-14th
+2025_Budapest,3,paiN,Brazil,12-14th
+2025_Budapest,3,PARIVISION,Russia,15-16th
+2025_Budapest,3,Liquid,Other,15-16th
+2026_Cologne,1,B8,Ukraine,1-2nd
+2026_Cologne,1,BETBOOM,Russia,1-2nd
+2026_Cologne,1,M80,United States,3-5th
+2026_Cologne,1,MIBR,Brazil,3-5th
+2026_Cologne,1,GamerLegion,Europe,3-5th
+2026_Cologne,1,BIG,Germany,6-8th
+2026_Cologne,1,FlyQuest,Australia,6-8th
+2026_Cologne,1,TYLOO,China,6-8th
+2026_Cologne,1,NRG,United States,9-11th
+2026_Cologne,1,Liquid,North America,9-11th
+2026_Cologne,1,Lynn Vision,China,9-11th
+2026_Cologne,1,HEROIC,Sweden,12-14th
+2026_Cologne,1,Sharks,Brazil,12-14th
+2026_Cologne,1,THUNDER dOWNUNDER,Australia,12-14th
+2026_Cologne,1,Gaimin Gladiators,Brazil,15-16th
+2026_Cologne,1,SINNERS,Europe,15-16th
+2026_Cologne,2,FUT,Europe,1-2nd
+2026_Cologne,2,Spirit,Russia,1-2nd
+2026_Cologne,2,G2,Europe,3-5th
+2026_Cologne,2,BETBOOM,Russia,3-5th
+2026_Cologne,2,9z,South America,3-5th
+2026_Cologne,2,B8,Ukraine,6-8th
+2026_Cologne,2,Legacy,Brazil,6-8th
+2026_Cologne,2,Monte,Europe,6-8th
+2026_Cologne,2,BIG,Germany,9-11th
+2026_Cologne,2,TYLOO,China,9-11th
+2026_Cologne,2,paiN,Brazil,9-11th
+2026_Cologne,2,M80,United States,12-14th
+2026_Cologne,2,MIBR,Brazil,12-14th
+2026_Cologne,2,Astralis,Denmark,12-14th
+2026_Cologne,2,GamerLegion,Europe,15-16th
+2026_Cologne,2,FlyQuest,Australia,15-16th
+2026_Cologne,3,Falcons,Europe,1st
+2026_Cologne,3,FURIA,Brazil,2nd
+2026_Cologne,3,Spirit,Russia,3-4th
+2026_Cologne,3,Aurora,Türkiye,3-4th
+2026_Cologne,3,Vitality,Europe,5-8th
+2026_Cologne,3,G2,Europe,5-8th
+2026_Cologne,3,9z,South America,5-8th
+2026_Cologne,3,BETBOOM,Russia,5-8th
+2026_Cologne,3,Natus Vincere,Europe,9-11th
+2026_Cologne,3,FUT,Europe,9-11th
+2026_Cologne,3,The MongolZ,Mongolia,9-11th
+2026_Cologne,3,Legacy,Brazil,12-14th
+2026_Cologne,3,MOUZ,Europe,12-14th
+2026_Cologne,3,Monte,Europe,12-14th
+2026_Cologne,3,PARIVISION,Russia,15-16th
+2026_Cologne,3,B8,Ukraine,15-16th
+2026_Singapore,1,Ninjas in Pyjamas,Europe,1-2nd
+2026_Singapore,1,FlyQuest,Australia,1-2nd
+2026_Singapore,1,Liquid,North America,3-5th
+2026_Singapore,1,PARIVISION,Russia,3-5th
+2026_Singapore,1,Eternal Fire,Europe,3-5th
+2026_Singapore,1,Lynn Vision,China,6-8th
+2026_Singapore,1,Imperial,Brazil,6-8th
+2026_Singapore,1,100 Thieves,Europe,6-8th
+2026_Singapore,1,M80,United States,9-11th
+2026_Singapore,1,Wildcard,North America,9-11th
+2026_Singapore,1,HEROIC,Sweden,9-11th
+2026_Singapore,1,Chinggis Warriors,Mongolia,12-14th
+2026_Singapore,1,9z,South America,12-14th
+2026_Singapore,1,FaZe,Europe,12-14th
+2026_Singapore,1,BC.Game,Other,15-16th
+2026_Singapore,1,DENDELE,Brazil,15-16th
+2026_Singapore,2,FUT,Europe,1-2nd
+2026_Singapore,2,G2,Europe,1-2nd
+2026_Singapore,2,Ninjas in Pyjamas,Europe,3-5th
+2026_Singapore,2,Astralis,Europe,3-5th
+2026_Singapore,2,1win,Russia,3-5th
+2026_Singapore,2,Nemiga,Russia,6-8th
+2026_Singapore,2,100 Thieves,Europe,6-8th
+2026_Singapore,2,Natus Vincere,Europe,6-8th
+2026_Singapore,2,The MongolZ,Mongolia,9-11th
+2026_Singapore,2,FlyQuest,Australia,9-11th
+2026_Singapore,2,MIBR,Brazil,9-11th
+2026_Singapore,2,PARIVISION,Russia,12-14th
+2026_Singapore,2,Eternal Fire,Europe,12-14th
+2026_Singapore,2,Liquid,North America,12-14th
+2026_Singapore,2,Imperial,Brazil,15-16th
+2026_Singapore,2,Lynn Vision,China,15-16th
+2026_Singapore,3,FURIA,Brazil,1st
+2026_Singapore,3,Natus Vincere,Europe,2nd
+2026_Singapore,3,G2,Europe,3rd
+2026_Singapore,3,1win,Russia,4th
+2026_Singapore,3,Spirit,Russia,5-8th
+2026_Singapore,3,Vitality,Europe,5-8th
+2026_Singapore,3,FUT,Europe,5-8th
+2026_Singapore,3,Ninjas in Pyjamas,Europe,5-8th
+2026_Singapore,3,MOUZ,Europe,9-11th
+2026_Singapore,3,Aurora,Türkiye,9-11th
+2026_Singapore,3,Legacy,Brazil,9-11th
+2026_Singapore,3,Falcons,Europe,12-14th
+2026_Singapore,3,BETBOOM,Russia,12-14th
+2026_Singapore,3,Nemiga,Russia,12-14th
+2026_Singapore,3,100 Thieves,Europe,15-16th
+2026_Singapore,3,Astralis,Europe,15-16th
