@@ -20,6 +20,7 @@ class News:
         elif key=='建档完成':self.bio=line
         elif key=='━━' and len(v)==6:
             self.year,age,_,reason,team,self.base=v
+            if reason=='主动':reason='主动转会'
             self.season=f'{self.year}  ·  {age} 岁  ·  {team}  ·  综合 {self.base}'
             self.start=f'{age} 岁　{reason}　综合 {self.base}'
             self.team=team
