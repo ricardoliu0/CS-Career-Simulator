@@ -75,7 +75,7 @@ class Series:
             for i in range(2):
                 delta=sum(v*(f[i][j]-1) for j,v in enumerate(teams[i]))
                 if i==0: delta-=teams[0][me]*loss
-                power=base[i]+.016*delta
+                power=base[i]+.025*delta
                 assert power>0
                 strength.append(power*(1+min(.08,tac[i]/1000) if i==adv else 1))
             return strength[0]**2/sum(a*a for a in strength)
