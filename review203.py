@@ -143,8 +143,8 @@ def cards(d):
             cups.extend(e for e,v in r['elite'].items() if v=='冠军')
             cups.extend(r['ordinary'])
             page(f'{y}  /  年度荣誉',f"冠军 {r['titles']}    MVP {r['mvp']}    EVP {r['evp']}","冠军 · "+("、".join(cups) or "无"),*[v+'  ·  '+e for e,v in yr],
-                 '年度排名  '+r['band']+('（估算）' if y==2026 else ''),'')
-            if r['band']!='榜外':top.append(f"{y} {r['band']}"+('（估算）' if y==2026 else ''))
+                 '年度排名  '+r['band'],'')
+            if r['band']!='榜外':top.append(f"{y} {r['band']}")
             stats['第一']+=r['band']=='TOP1'
         if r.get("final_season"):continue
         moves=[]

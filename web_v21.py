@@ -38,6 +38,19 @@ def worker():
     def snapshot(stage,**kw):
         update()
         hist=[[i,t['label'],t['result']] for i,t in enumerate(W.history,1) if t['label']!='队友缺失评分补全' and t['result']!='已结算']
+        def clean_text(v):
+            for suffix in (' · 升档',' · 同档',' · 降档'):
+                v=v.removesuffix(suffix)
+            return v.replace('2026 年度排名（估算）','2026 年度排名')
+        for row in hist:
+            row[1]=clean_text(row[1])
+            if row[1]=='转会目的队':
+                row[2]=clean_text(row[2])
+        if 'label' in kw:
+            kw['label']=clean_text(kw['label'])
+        if kw.get('label')=='转会目的队':
+            kw['options']=[[clean_text(v),w] for v,w in kw.get('options',[])]
+            kw['result']=clean_text(kw.get('result',''))
         send(dict(stage=stage,nick=W.state['id'],mode=W.mode,hist=hist,feed=feed[-500:] if stage in ("done","end") else [],news=news.rows[-180:],season=news.season,
                   slot=W.file.parent.name,step=len(hist)+1,**kw))
     ready=False
