@@ -39,7 +39,7 @@
 <small id=intro>01　建档　 /　 02　出道　 /　 03　征战 Major</small></section>
 <section class=panel id=home><div class=tag>NEW CAREER　 /　 01</div><h1>开启职业生涯</h1><label for=nick>选手 ID</label><input id=nick maxlength=32 placeholder=Rookie autocomplete=off>
 <label>游戏模式</label><div id=modes><button class="mode on">人生<span>接受每一次抽取结果</span></button><button class=mode>无限<span>可以重抽当前结果</span></button><button class=mode>创造<span>可以重抽，回到指定步骤</span></button></div>
-<button class=primary style="margin-top:18px" id=start>开始生涯　→</button><p style="color:#abb5bf;font-size:13px">进度仅保存在当前浏览器，请勿清除网站数据。结算后请下载档案。</p><div id=resume><label for=slots>继续未完成的生涯</label><div class=row><select id=slots style="min-width:0"></select><button class=mini style="flex:none" id=load>继续</button></div></div></section>
+<button class=primary style="margin-top:18px" id=start>开始生涯　→</button><p style="color:#abb5bf;font-size:13px">同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。</p><div id=resume><label for=slots>继续未完成的生涯</label><div class=row><select id=slots style="min-width:0"></select><button class=mini style="flex:none" id=load>继续</button></div></div></section>
 <section class=panel id=side><div class=tag>CAREER LOG</div><h2 id=player></h2><div id=season></div><div id=keyBox><small>转盘选项</small><div id=keyList></div></div><div class=tabs><button>动态</button><button>抽取记录</button></div><div class=feed id=feed></div><small id=save></small></section></div>
 <footer><span>CS CAREER　 /　 WEB 21.4</span><span>ENGINE　21.4　 ·　 本地自动保存</span></footer></main>
 <script>
@@ -173,6 +173,21 @@ function render(s){
 }
 function target(s){let p=segments(s.options).find(p=>p.v===s.result);return p?-360*p.mid:0}
 const prefix215='cs215.';
+async function browserSession215(){
+ function readOrCreate(){
+  const key='sid215';
+  let sid=localStorage.getItem(key);
+  if(!/^[0-9a-f]{64}$/.test(sid||'')){
+   sid=sessionStorage.getItem(key);
+   if(!/^[0-9a-f]{64}$/.test(sid||'')){
+    sid=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+   }
+   localStorage.setItem(key,sid);
+  }
+  return sid;
+ }
+ return navigator.locks ? navigator.locks.request('cs-session-init',readOrCreate) : readOrCreate();
+}
 function sync215(s){
  if(s.stage==='home'){
   s.saves={};
@@ -200,8 +215,7 @@ async function api(op,extra={}){
     return {canvas,old,duration,anim:canvas.animate([{transform:'rotate('+old+'deg)'},{transform:'rotate('+(old+360)+'deg)'}],{duration,iterations:Infinity})}
   })
  }
- let sid=sessionStorage.getItem('sid215');
- if(!sid){sid=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('sid215',sid)}
+ const sid=await browserSession215();
  if(extra.slot)extra.save=JSON.parse(localStorage.getItem(prefix215+extra.slot)).save;
  let r=await fetch('/api',{method:'POST',headers:{'X-Game':'215','Content-Type':'application/json'},body:JSON.stringify({op,sid,rev:state.rev,...extra})});
  if(!r.ok)throw Error('HTTP '+r.status);let s=await r.json();

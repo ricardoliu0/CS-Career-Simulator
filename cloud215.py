@@ -75,18 +75,27 @@ class Game:
 
 def home(message=''):
     return dict(stage='home',saves={},message=message)
+def release_idle_locked():
+    now=time.monotonic()
+    for key,game in list(games.items()):
+        if not game.busy and now-game.last>=180:
+            games.pop(key).close()
+
 def api(d):
     sid=d['sid']
     if not re.fullmatch('[0-9a-f]{64}',sid):raise ValueError()
     with lock:
+        release_idle_locked()
         g=games.get(sid)
         if g and g.busy:return dict(stage='error',message='上一操作处理中，请稍后刷新。')
         if d['op']=='home':
+            if g and d.get('rev')!=g.rev:
+                return dict(g.data,message='其他标签页已更新进度，请确认后再返回首页。')
             if g:games.pop(sid).close()
             return home()
         if not g:
             if d['op']!='start':return home('请从下方选择存档继续。' if d['op']!='get' else '')
-            if len(games)>=int(os.getenv('MAX_GAMES','2')):return home('同时在线人数已满，请稍后重试。')
+            if len(games)>=int(os.getenv('MAX_GAMES','5')):return home('同时在线人数已满，请稍后重试。')
             games[sid]=g=Game()
         g.busy=True
     try:
@@ -129,10 +138,9 @@ threading.Thread(target=monitor_memory,daemon=True).start()
 
 def clean():
     while True:
-        time.sleep(30)
+        time.sleep(5)
         with lock:
-            for k,g in list(games.items()):
-                if not g.busy and time.monotonic()-g.last>600:games.pop(k).close()
+            release_idle_locked()
 threading.Thread(target=clean,daemon=True).start()
 def app(environ,start_response):
     path=environ['PATH_INFO']
