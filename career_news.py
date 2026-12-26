@@ -15,7 +15,7 @@ class News:
         line=' '.join(v)
         if key=='位置':
             self.post('选手位置',f'综合 {v[-1]}',f'T 方　{v[0]}',f'CT 方　{v[1]}')
-        elif key=='换谁':
+        elif key=='换谁' and len(v)==3:
             self.post('接替选手',v[0],v[1]+' 接替 '+v[2])
         elif key=='建档完成':self.bio=line
         elif key=='━━' and len(v)==6:
