@@ -104,6 +104,29 @@ def api(d):
             if g.data.get('stage')=='done':
                 games.pop(sid,None)
                 g.close()
+
+def monitor_memory():
+    while True:
+        try:
+            for path in (
+                '/sys/fs/cgroup/memory.current',
+                '/sys/fs/cgroup/memory/memory.usage_in_bytes'
+            ):
+                if Path(path).exists():
+                    used = int(Path(path).read_text()) / 1024**2
+                    with lock:
+                        count = len(games)
+                    print(f'[MEMORY] 玩家={count} 内存={used:.1f} MiB / 512 MB',
+                          flush=True)
+                    break
+            else:
+                print('[MEMORY] 无法读取容器内存',flush=True)
+        except Exception as e:
+            print('[MEMORY]',e,flush=True)
+        time.sleep(30)
+
+threading.Thread(target=monitor_memory,daemon=True).start()
+
 def clean():
     while True:
         time.sleep(30)
