@@ -88,7 +88,7 @@ class Honors:
         if not has_m:m=0
         if not has_e:v=0
         # No ten-player final roster: no runner-up MVP.
-        u=W.number(name+' 荣誉',lambda u:'MVP' if u<m else 'EVP' if u<m+(1-m)*v else '无奖') if m or v else 0
+        u=W.number(name+' 荣誉',lambda u:'MVP' if u<m else 'EVP' if u<m+(1-m)*v else '无奖',(m,m+(1-m)*v)) if m or v else 0
         award='MVP' if u<m else 'EVP' if u<m+(1-m)*v else None
         c['期望M']+=m
         c['期望E']+=(1-m)*v
@@ -174,8 +174,17 @@ class NonMajor:
         return None
 
     def regular207(self,y,pool,n,wins,q,i,scores,me,awards):
-        champions=W.roll(f'{y} 普通赛 · 夺冠赛事',
-            lambda r:sorted(r.sample(pool,wins),key=pool.index),'、'.join) if 0<wins<len(pool) else pool[:wins]
+        if W.v211() and 0<wins<len(pool):
+            remaining=list(pool)
+            drawn=[]
+            for j in range(wins):
+                event=W.choose(f'{y} 普通赛 · 夺冠赛事 {j+1}/{wins}',remaining)
+                drawn.append(event)
+                remaining.remove(event)
+            champions=drawn if W.v214() else [e for e in pool if e not in remaining]
+        else:
+            champions=W.roll(f'{y} 普通赛 · 夺冠赛事',
+                lambda r:sorted(r.sample(pool,wins),key=pool.index),'、'.join) if 0<wins<len(pool) else pool[:wins]
         if wins==len(pool):W.show('夺冠赛事','、'.join(champions))
         places=dict.fromkeys(champions,4)
         if n>wins:
@@ -212,8 +221,11 @@ class NonMajor:
         # Each eligible event retains its original conditional probability.
         W.show('普通赛 · 非 MVP 场次',n-len(awards),'其中有 EVP 资格',len(choices))
         if choices:
+            dist=[1.]
+            for _,prob in choices:
+                dist=[a*(1-prob)+b*prob for a,b in zip(dist+[0],[0]+dist)]
             selected=W.roll(f'{y} 普通赛 · EVP 数量',
-                lambda r:[e for e,v in choices if r.random()<v],len)
+                lambda r:[e for e,v in choices if r.random()<v],len,segments=list(enumerate(dist)))
             for name in selected:
                 awards[name]=('S','EVP',LABELS[places[name]])
                 c['EVP']+=1
@@ -281,7 +293,7 @@ class NonMajor:
         if merged:
             pool=[e for e,h,r in self.calendar[y] if not r and (h=='review' or area in AREAS[h])]
             results=self.annual_regular(y,pool,ENTER[i]*keep,prob,i,scores,me,award_rows)
-            ordinary=[e for e in pool if results.get(e)=='冠军']
+            ordinary=[e for e in (results if W.v214() else pool) if results.get(e)=='冠军']
             stats['stations']+=len(pool)
             stats['expected']+=len(pool)*prob
         for name,hint,rule in self.calendar[y]:

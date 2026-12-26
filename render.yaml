@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cs-career-simulator
+    runtime: python
+    plan: free
+    buildCommand: pip install 'gunicorn>=23,<30' && python check215.py
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 6 --timeout 120 cloud215:app
+    healthCheckPath: /health
+    envVars:
+      - key: SAVE_SECRET
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.10"

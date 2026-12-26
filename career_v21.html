@@ -1,0 +1,202 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CS / 职业生涯</title>
+<style>
+*{box-sizing:border-box}body{--g:#c1fb52;--b:#30373d;--m:#9da9b2;background:#0d1014;color:#f4f6f4;margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header,nav,.row,footer{display:flex;align-items:center;gap:14px}header{height:78px;border-bottom:1px solid #292f36;justify-content:space-between}main{width:min(1180px,94%);margin:auto}b.logo{font:italic 1000 23px Arial;letter-spacing:-1px}b.logo:before{content:"";display:inline-block;width:26px;height:19px;transform:skew(-22deg);margin-right:13px;background:repeating-linear-gradient(90deg,var(--g) 0 6px,transparent 6px 9px)}em{font-style:normal;color:var(--g)}small,.tag,footer{color:var(--m);font:12px/1.6 ui-monospace,monospace;letter-spacing:1px}.tag{color:var(--g)}.panel,.arena{border:1px solid #2b323a;border-radius:18px;background:#151a20;min-width:0}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;margin:32px 0 20px}.arena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 12px;overflow:hidden;background:radial-gradient(ellipse at center,#29413c99,transparent 69%),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 32px),#11171b}.arena:before,.arena:after{content:'+';position:absolute;left:18px;top:12px;color:#737f83}.arena:after{left:auto;top:auto;bottom:12px;right:18px}.panel{padding:clamp(20px,3vw,42px)}h1,h2,p{margin:0}h1{font-size:clamp(30px,3.5vw,48px);letter-spacing:-1.5px;margin:9px 0 24px}h2{font-size:25px;overflow-wrap:anywhere}label{display:block;color:#c9d1d8;margin:18px 0 9px;font-size:14px}input,button,select{font:inherit;border:1px solid var(--b);color:inherit;background:#101419;border-radius:9px;padding:12px 16px;width:100%;outline-offset:4px}button,select{cursor:pointer}input:focus,button:hover,select:hover{border-color:var(--g)}button:disabled{opacity:.5;cursor:wait}.primary{background:var(--g);color:#152006;font-weight:800;border:none;font-size:17px;padding:15px}.primary:hover{background:#d4ff83}.mode{margin:7px 0;display:flex;gap:18px;text-align:left;align-items:center}.mode span{color:var(--m);font-size:13px}.mode.on{border-color:var(--g);color:var(--g);background:#c1fb520a}.mode:after{content:'';margin-left:auto;width:11px;height:11px;border:1px solid #636c73;border-radius:100%}.mode.on:after{background:var(--g);box-shadow:0 0 0 3px #222 inset;border-color:var(--g)}.mini{width:auto;padding:6px 12px;font-size:13px}.wheel{position:relative;width:min(94%,465px,47vh);aspect-ratio:1;margin:16px auto}.wheel canvas{width:100%;height:100%}.hub{position:absolute;inset:29%;border-radius:100%;background:#101419;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 0 0 5px #0d1115,0 0 0 6px #80919855;text-align:center;padding:8px}.hub strong{font-size:clamp(19px,2.2vw,32px);letter-spacing:-1px;line-height:1.25;overflow-wrap:anywhere}.hub small{font-size:10px;letter-spacing:2px;margin-bottom:7px}.pointer{position:absolute;left:46.5%;width:7%;height:9%;background:#ff7656;top:1%;clip-path:polygon(0 0,100% 0,50% 100%)}.stack{width:min(94%,450px)}.row>*{flex:1}.row{margin-top:10px}.feed{height:402px;overflow:auto;scrollbar-width:thin;margin-top:14px;overflow-wrap:anywhere}.entry{border-bottom:1px solid #2a323a;padding:12px 4px;font-size:14px;white-space:pre-wrap}.entry small{display:block;margin-bottom:4px}.tabs{display:flex;gap:6px;margin-top:20px}.tabs button{padding:8px 4px;font-size:14px}.on{color:var(--g);border-color:#88a74e}.between,footer{justify-content:space-between}.legend{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:10px}.right{float:right;margin-left:8px}.res{color:var(--g);font-weight:bold;margin:0 auto 13px;text-align:center;overflow-wrap:anywhere;max-height:105px;overflow:auto;white-space:pre-wrap}footer{margin-bottom:25px}.hidden{display:none!important}#status{font-size:13px;color:#aebcc2}#error{color:#ff997f;white-space:pre-wrap;overflow-wrap:anywhere}.done .arena{justify-content:flex-start}.done .feed{width:93%;height:480px}.done .entry{font-size:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr;margin:15px 0}.home .panel{grid-row:1}.home .arena{display:none}.home .panel{background:radial-gradient(ellipse at right top,#39483255,transparent 55%),#151a20}.wheel{width:min(340px,86%)}header{height:62px}header small,footer span:last-child{display:none}.arena{padding:16px 8px}.feed{height:300px}.panel{padding:20px}b.logo{font-size:18px}#status{max-width:130px;overflow:hidden;white-space:nowrap}.mode{gap:10px}}
+#keyBox{margin-top:12px;border-top:1px solid var(--b);padding-top:12px}
+#keyList{display:flex;flex-wrap:wrap;gap:6px;max-height:210px;overflow:auto;padding:8px 0}
+#keyList span{padding:4px 9px;border-radius:5px;background:#0c1116;color:#e1e5e9;font-size:13px;overflow-wrap:anywhere;max-width:100%;border:1px solid transparent}
+#keyList span.hit{border-color:var(--g);color:var(--g)}
+#keyList i{margin-right:6px}#keyBox:not(.hidden)~.feed{height:248px}
+#label{text-align:center}#result{white-space:pre-wrap}.arena{min-width:0}
+@media(max-width:800px){#keyList{max-height:156px}#keyBox{margin:5px auto;width:94%}.arena #keyBox{padding-top:4px}}
+.arena.dual{min-width:0}.duet{width:100%;display:flex;gap:10px;margin:22px 0;align-items:start}
+.duet>div{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}.duet .wheel{width:100%;max-width:330px}
+.duet .hub strong{font-size:clamp(14px,2vw,24px)}.duet .hub small{letter-spacing:0}.duet b{color:var(--g)}
+#keyList strong{width:100%;font-size:13px;color:var(--m)}.duet canvas{display:block}
+@media(max-width:500px){.duet{gap:3px}.duet .hub small{font-size:9px}.duet .hub strong{font-size:14px}}
+#season{color:var(--g);font-size:14px;font-weight:600}#feed summary{cursor:pointer;color:#d6e2e9}
+#feed details p{font-size:13px;color:#b4bfc9;line-height:1.8;margin:6px 0;white-space:pre-line}
+#feed .event small{color:#97b9b5}#feed .event:first-child{border-left:2px solid var(--g);padding-left:10px}
+#feed .event:first-child small{color:var(--g)}#feed .event{padding:10px 6px}
+#layout.story,#layout.finished{display:block;max-width:880px;margin:32px auto}
+.story .arena,.finished .arena{padding:40px 24px;min-height:480px}
+.story #summary,.finished #summary{width:min(100%,680px);height:auto;max-height:none;margin:20px auto;overflow:visible}
+.story #summary .entry,.finished #summary .entry{padding:13px 8px;font-size:17px;overflow-wrap:anywhere}
+.story #summary .entry:first-child{font-size:clamp(21px,3vw,30px);color:var(--g);font-weight:700;text-align:center}
+.story #actions,.finished #actions{margin-top:18px}
+.cups #result{font-size:clamp(21px,2vw,28px);line-height:1.35;max-height:none}
+.cups #keyList span{font-size:16px;line-height:1.4;padding:7px 10px}
+.cups #keyList{max-height:295px}
+#status{max-width:none}#context{font-size:14px;color:#c7d2d8;text-align:center;margin:8px auto 0}
+@media(max-width:500px){.story .arena,.finished .arena{padding:24px 14px}.story #summary .entry{font-size:15px}#status{font-size:11px}}
+</style>
+<main><header><nav><b class=logo>CS <em>CAREER</em></b><small> /  职业选手生涯</small></nav><nav><span id=status>V21.4</span><button class="mini hidden" id=exit>返回首页</button></nav></header>
+<div id=error></div><div id=layout class="grid home">
+<section class=arena><div class=tag id=step>CAREER   /   2016 — 2026</div><h2 id=label></h2><div id=context></div>
+<div class=wheel id=wheel><canvas width=1000 height=1000 id=dial></canvas><div class=pointer></div><div class=hub><small id=sub>CS CAREER</small><strong id=center>2016–26</strong></div></div>
+<div id=duet class="duet hidden"><div><b id="name0"></b><div class=wheel><canvas width=1000 height=1000 id=dial0></canvas><div class=pointer></div><div class=hub><small>对位 1</small><strong id=center0></strong></div></div></div><div><b id="name1"></b><div class=wheel><canvas width=1000 height=1000 id=dial1></canvas><div class=pointer></div><div class=hub><small>对位 2</small><strong id=center1></strong></div></div></div></div><div id=summary class="feed hidden"></div>
+<div class=stack id=actions><div class=res id=result></div><button class=primary id=go>转动</button><div class=row><button id=reroll>重抽</button><button id=back>回退</button><button id=auto>到结尾</button></div></div>
+<small id=intro>01　建档　 /　 02　出道　 /　 03　征战 Major</small></section>
+<section class=panel id=home><div class=tag>NEW CAREER　 /　 01</div><h1>开启职业生涯</h1><label for=nick>选手 ID</label><input id=nick maxlength=32 value=qingeh autocomplete=off>
+<label>游戏模式</label><div id=modes><button class="mode on">人生<span>接受每一次抽取结果</span></button><button class=mode>无限<span>可以重抽当前结果</span></button><button class=mode>创造<span>可以重抽，回到指定步骤</span></button></div>
+<button class=primary style="margin-top:18px" id=start>开始生涯　→</button><div id=resume><label for=slots>继续未完成的生涯</label><div class=row><select id=slots style="min-width:0"></select><button class=mini style="flex:none" id=load>继续</button></div></div></section>
+<section class=panel id=side><div class=tag>CAREER LOG</div><h2 id=player></h2><div id=season></div><div id=keyBox><small>转盘选项</small><div id=keyList></div></div><div class=tabs><button>动态</button><button>抽取记录</button></div><div class=feed id=feed></div><small id=save></small></section></div>
+<footer><span>CS CAREER　 /　 WEB 21.4</span><span>ENGINE　21.4　 ·　 本地自动保存</span></footer></main>
+<script>
+const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s, show=(id,b)=>$(id).classList.toggle('hidden',!b), modes=['人生','无限','创造'],colors=['#bcf456','#63cbb3','#77a7fc','#a591eb','#ff9672','#f6d171','#78d7ed','#acb7cb'];
+let state={},mode=1,tab=0,busy=false,angle=0;
+function segments(options){
+ let total=options.reduce((n,x)=>n+x[1],0),a=0;
+ return options.map(([v,w],i)=>{let start=a;a+=w/total;return {v,start,end:a,mid:(start+a)/2,c:colors[i%8]}})
+}
+function draw(options,id='dial'){
+ const t=$(id).getContext('2d'),tau=2*Math.PI;
+ t.setTransform(1,0,0,1,500,500);t.clearRect(-500,-500,1000,1000);
+ for(let i=0;i<120;i++){t.rotate(tau/120);t.fillStyle=i%5?'#435154':'#94a59b';t.fillRect(-1,-488,3,i%5?10:21)}
+ const parts=segments(options.length?options:Array.from({length:36},(_,i)=>['',1]));
+ for(let [i,p] of parts.entries()){
+ t.save();t.rotate(-Math.PI/2);t.beginPath();t.arc(0,0,450,p.start*tau,p.end*tau);t.arc(0,0,212,p.end*tau,p.start*tau,true);t.closePath();
+ t.fillStyle=options.length?p.c:(i%3?'#42605c':'#baf554');t.fill();t.strokeStyle='#13191d';t.lineWidth=Math.min(4,250*(p.end-p.start));t.stroke();
+ if(state.label!=='转会目的队'&&p.end-p.start>.013){
+   t.rotate(p.mid*tau);t.translate(334,0);if(p.mid>.5)t.rotate(Math.PI);
+   t.fillStyle='#101719';let span=p.end-p.start;
+   let cup=state.label?.includes('夺冠赛事');
+   let v=p.v.length>8||span<.023?String(i+1):p.v;
+   if(cup&&span>.048){
+     let words=p.v.replace(/ 20[0-9]{2}$/,'').replace('ESL Challenger at DreamHack','DH').replace('ESL Pro League Season','EPL').split(' ');
+     let rows=[];
+     for(let word of words){if(rows.length&&(rows.at(-1)+' '+word).length<=10)rows[rows.length-1]+=' '+word;else rows.push(word)}
+     let font=Math.min(39,Math.floor(1250*span/rows.length));
+     if(font>=23&&rows.length<=3){
+       t.font='bold '+font+'px sans-serif';t.textAlign='center';t.textBaseline='middle';
+       rows.forEach((row,j)=>t.fillText(row,0,(j-(rows.length-1)/2)*font,195));t.restore();continue
+     }
+   }
+   t.font='bold '+Math.min(39,Math.floor(span*1170))+'px sans-serif';t.textAlign='center';t.textBaseline='middle';
+   t.fillText(v,0,0,196)
+ }
+ t.restore()}
+}
+function entry(parent,line,cap){
+ let node=document.createElement('div');node.className='entry';
+ if(cap){let s=document.createElement('small');s.textContent=cap;node.append(s)}
+ node.append(document.createTextNode(line));$(parent).append(node);return node
+}
+function rewind(i){if(confirm('回到第 '+(state.hist.findIndex(row=>row[0]===i)+1)+' 项？该项及后续结果将被清除。'))api('b '+i)}
+function log(){
+ let s=state;$('feed').replaceChildren();document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===tab));
+ txt('season',s.season||'选手建档')
+ if(tab===0){
+   let rows=[...(s.news||[])].reverse();
+   if(!rows.length)entry('feed','确认选手资料后，这里会显示生涯动态。');
+   for(const [caption,title,more] of rows){
+     const n=entry('feed',title,caption);n.classList.add('event');
+     if(more.length){
+       const fold=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('p');
+       summary.textContent='查看详情';body.textContent=more.join('\n');fold.append(summary,body);n.append(fold)
+     }
+   }
+ }
+ if(tab===1){for(let [j,[i,l,v]] of s.hist.entries()){let n=entry('feed',v,(j+1)+'　'+l);if(s.mode===3&&s.stage!=='done'){let b=document.createElement('button');b.className='mini right';b.textContent='回到此项';b.onclick=()=>rewind(i);n.prepend(b)}}if(!s.hist.length)entry('feed','暂无已确认记录')}
+ $('feed').scrollTop=tab===0?0:$('feed').scrollHeight
+}
+function legend(s){
+ const mobile=matchMedia('(max-width:800px)').matches;
+ if(mobile)$('actions').before($('keyBox'));else document.querySelector('.tabs').before($('keyBox'));
+ const list=$('keyList');list.replaceChildren();
+ const groups=s.wheels?.length?s.wheels:[s];
+ show('keyBox',groups.some(g=>g.options?.length));
+ for(const g of groups){
+ if(!g.options?.length)continue;
+ if(g.name){let h=document.createElement('strong');h.textContent=g.name;list.append(h)}
+ for(let [i,p] of segments(g.options).entries()){
+   let el=document.createElement('span'),dot=document.createElement('i');
+   dot.className='legend';dot.style.background=p.c;
+   el.append(dot,document.createTextNode((i+1)+' · '+p.v));
+   if(s.stage==='confirm'&&g.result===p.v)el.className='hit';
+   list.append(el)
+ }}
+ const hit=list.querySelector('.hit');
+ if(hit)list.scrollTop+=hit.getBoundingClientRect().top-list.getBoundingClientRect().top-42
+}
+matchMedia('(max-width:800px)').addEventListener('change',()=>legend(state))
+function render(s){
+ if(s.hist)s.hist=s.hist.map(([i,l,v])=>[i,l.replace('普通赛 ·','普通赛事 ·'),v]);
+ if(s.label)s.label=s.label.replace('普通赛 ·','普通赛事 ·');
+ if(!s.wheels?.length&&s.label?.includes(' vs ')&&s.options?.length&&s.options.every(([v])=>v.includes('|'))){
+   s.wheels=s.label.split(' vs ').map((name,i)=>{
+     let weights=new Map();for(let [v,w] of s.options){let grade=v.split('|')[i].trim();weights.set(grade,(weights.get(grade)||0)+w)}
+     return {name:name.trim(),options:Array.from(weights),result:s.result?.split('|')[i]?.trim()||''}
+   })
+ }
+ state=s;let home=s.stage==='home',bad=s.stage==='error',done=['end','done'].includes(s.stage),pending=s.stage==='confirm';
+ $('layout').className='grid '+(home?'home':done?'done':'');show('layout',!bad);show('exit',!home);show('home',home);show('side',!home);show('intro',home);show('actions',!home&&!bad&&s.stage!=='done');show('wheel',!done&&!s.wheels?.length);show('duet',!!s.wheels?.length);show('summary',done);
+ txt('error',s.message||'');if(bad)return;
+ txt('status',home?'V21.4':modes[s.mode-1]+'模式');txt('label',s.label||'');txt('step',home?'CAREER　 /　 2016 — 2026':done?'CAREER REPORT':'STEP　 /　 '+String(s.step||s.index).padStart(3,'0'));
+ const story=s.stage==='page';
+ txt('context',s.label==='队友离队名单'?'一次抽出所有离队队友，每个选项是一种组合。':'');
+ if(!home)txt('status','V21.4 · '+modes[s.mode-1]+'模式');
+ $('layout').classList.toggle('cups',!!s.label?.includes('夺冠赛事'));
+ if(story||done){
+   $('layout').className='grid '+(story?'story':'finished');
+   for(let id of ['wheel','duet','side','keyBox','reroll','back','auto','intro'])show(id,false);
+   show('summary',true);show('actions',true);txt('result','');$('summary').replaceChildren();
+   txt('step',story?'CAREER UPDATE　 /　 '+s.nick:'CAREER REPORT');
+   if(story){
+     let [cap,head,details]=s.news.at(-1);txt('label',cap);
+     for(let line of [head,...details])entry('summary',line)
+   }else{
+     txt('label','生涯档案　/　'+s.nick);
+     let j=s.feed.findLastIndex(x=>x.startsWith('━━ 生涯档案'));
+     for(let line of s.feed.slice(j<0?-14:j+1))entry('summary',line)
+   }
+   txt('go',story?'继续　→':s.stage==='end'?'确认结算':'返回首页');
+   if(done&&s.mode===3&&s.stage==='end'&&s.hist.length)show('back',true);
+   window.scrollTo(0,0);return
+ }
+ legend(s);angle=0;$('dial').style.transform='rotate(0deg)';
+ if(home){draw(['瞄准','道具','理解','狙击','战术','心态','协作','沟通'].map(v=>[v,1]));txt('sub','CS CAREER');txt('center','2016–26');$('slots').replaceChildren();for(let [id,[n,m,k,ver]] of Object.entries(s.saves))$('slots').add(new Option(n+' · '+(ver<214?'旧档 · ':'')+modes[m-1]+' · '+k+' 项 · '+id.slice(-5),id));show('resume',$('slots').length);return}
+ if(s.wheels?.length){
+  s.wheels.forEach((w,i)=>{
+   txt('name'+i,w.name);txt('center'+i,pending?w.result:'待抽取');draw(w.options,'dial'+i);
+   $('dial'+i).style.transform='rotate('+(pending?target(w):0)+'deg)'
+  })
+ }else draw(s.options);if(pending&&!s.wheels?.length){angle=target(s);$('dial').style.transform='rotate('+angle+'deg)'}
+ txt('player',s.nick);txt('save','自动存档　'+s.slot);txt('sub',pending?'RESULT':'READY');txt('center',pending?(s.result.length>9?(s.label==='队友离队名单'?s.result.split('、').length+' 人离队':'已抽取'):s.result):'待抽取');txt('result',pending?(s.label.endsWith('· 成长后')?'提升至 '+s.result:s.label.endsWith('· 下滑后')?'下滑至 '+s.result:s.result):'');
+ txt('go',done?'确认结算':pending?'确认并继续　→':'转动转盘');show('reroll',s.mode>=2&&pending);show('back',s.mode===3&&s.hist.length&&s.stage!=='done');show('auto',!done);
+
+ log()
+}
+function target(s){let p=segments(s.options).find(p=>p.v===s.result);return p?-360*p.mid:0}
+async function api(op,extra={}){
+ if(busy)return;busy=true;let spin=(op===''&&state.stage==='spin')||op==='r';
+ const panes=state.wheels?.length?state.wheels:[state],dual=panes.length===2;
+ let animations=[];txt('error','');txt('status',spin?'抽取中…':'处理中…');
+ try{
+ if(spin){
+  txt('result','');
+  animations=panes.map((w,i)=>{
+    const key=dual?String(i):'',canvas=$('dial'+key),old=state.stage==='confirm'?target(w):0;
+    txt('center'+key,'转动中');
+    let duration=650+75*i;
+    return {canvas,old,duration,anim:canvas.animate([{transform:'rotate('+old+'deg)'},{transform:'rotate('+(old+360)+'deg)'}],{duration,iterations:Infinity})}
+  })
+ }
+ let r=await fetch('/api',{method:'POST',headers:{'X-Game':'__TOKEN__','Content-Type':'application/json'},body:JSON.stringify({op,rev:state.rev,...extra})});
+ if(!r.ok)throw Error('HTTP '+r.status);let s=await r.json();
+ await Promise.all(animations.map(async({canvas,old,duration,anim},i)=>{
+   const a=old+360*anim.currentTime/duration;anim.cancel();
+   if(s.stage!=='confirm'||(dual&&!s.wheels?.[i]))return;
+   let stop=target(dual?s.wheels[i]:s);stop+=360*Math.ceil((a-stop)/360)+360;
+   const brake=canvas.animate([{transform:'rotate('+a+'deg)'},{transform:'rotate('+stop+'deg)'}],{duration:1350+160*i,easing:'cubic-bezier(.23,.64,.3,1)'});
+   canvas.style.transform='rotate('+stop+'deg)';await brake.finished;
+ }))
+ render(s)
+ }catch(e){animations.forEach(x=>x.anim.cancel());txt('error','连接异常，请刷新页面恢复当前进度。 '+e)}finally{busy=false}
+}
+document.querySelectorAll('.mode').forEach((b,i)=>b.onclick=()=>{mode=i+1;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;log()});
+$('start').onclick=()=>{tab=0;api('start',{nick:$('nick').value,mode})};$('load').onclick=()=>{tab=0;api('start',{slot:$('slots').value})};
+$('go').onclick=()=>api(state.stage==='page'?'next':state.stage==='done'?'home':'');$('reroll').onclick=()=>api('r');$('back').onclick=()=>rewind(state.hist.at(-1)[0]);$('auto').onclick=()=>{if(confirm('自动抽取至生涯结尾？'))api('a')};$('exit').onclick=()=>api('home');
+api('get')
+</script></html>

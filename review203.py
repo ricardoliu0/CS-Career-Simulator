@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT=Path(__file__).resolve().parent
 ATTR='瞄准 道具 理解 狙击 颜值 战术 心态 大赛发挥 职业态度 团队协作 沟通'.split()
 REASON={'出道':'首次签约','留队':'继续效力','被踢':'被调整出首发后重新签约','解散':'原队解散后重新签约','跟随':'跟随离队队友','主动':'主动转会','复出':'休赛后复出','缺员转队':'原队无法补齐阵容，转投新队'}
-def fmt(v):return f'{v/10:.1f}'
+def fmt(v):return grade(v)
 def grade(v):return 'S' if v>=900 else 'A' if v>=800 else 'B' if v>=700 else 'C' if v>=600 else 'D' if v>=500 else 'E'
 def attrs(x):return ['   '.join(f'{ATTR[j]} {fmt(x[j])}' for j in range(i,min(len(x),i+4))) for i in range(0,len(x),4)]
 def ratio(pair):return f'{pair[0]}:{pair[1]}'
@@ -48,6 +48,7 @@ def assemble(data,trace,nick):
     return data
 
 def cards(d):
+    from live_major_series import performance
     name=d['id'];a=d['identity'];out=[]
     def page(title,*lines):out.append([title,[str(v) for v in lines if v!='']])
     def names(players):
@@ -65,7 +66,7 @@ def cards(d):
         label={'points':'赛区积分','rmr':'RMR 资格赛','mainQ':'线下预选赛','minor':'Minor 预选赛','Legend':'传奇组席位','Returning':'回归席位','MRQ':'MRQ 预选赛','VRS':'VRS 排名资格','RMR范围外':'未进入 RMR 范围','缺有效榜位':'没有有效排名'}.get(mode,mode)
         return (zone+' · ' if zone else '')+label
     page('建档  /  '+name,f"{a['country']}   ·   {a['birth']} 年出生   ·   {a['age']} 岁于 {a['debut']} 年出道",f"出道原因  {a['reason']}    T 方 {a['pos']}    CT 方 {a['ct']}")
-    page('初始能力',f"综合 {fmt(a['initial'])} ({grade(a['initial'])})    天赋上限 {fmt(a['cap'])}"+('    早熟' if a['early'] else ''),*attrs(a['attrs']))
+    page('初始能力',f"综合 {fmt(a['initial'])}    天赋 {fmt(a['cap'])}",*attrs(a['attrs']))
     prev=None;prev_key=None;stats=Counter();teams=[];breaks=[];titles=[];awards=[];high=[];top=[];peak=0
     for r in d['seasons']:
         y=r['year'];head=f"{y}  /  {r['age']} 岁";reason=r['reason']
@@ -91,7 +92,7 @@ def cards(d):
                  f"综合 {fmt(r['ability'])}    世界 {world}    {rank['region']}赛区（估算）{region}",
                  names(r['roster']))
             if 'regular_results' in r and d.get('rules203'):
-                page(f'{y}  /  普通赛','参赛  '+'、'.join(r['regular_results']) if r['regular_results'] else '未参赛')
+                page(f'{y}  /  普通赛事','参赛  '+'、'.join(r['regular_results']) if r['regular_results'] else '未参赛')
             if r['elite']:
                 page(f'{y}  /  超精',*[e+'  ·  '+('未进淘汰赛' if v=='八强前' else v) for e,v in r['elite'].items()])
             if not r['major']:page('Major  /  '+str(y),'本年未举办 Major。')
@@ -103,7 +104,6 @@ def cards(d):
                 note=''
                 if award:
                     note='个人荣誉  '+{'none':'无奖'}.get(award['award'],award['award'])
-                    if 'pm' in award:note+=f"    MVP {award['pm']:.2%} · EVP {award['pe']:.2%} · 无奖 {1-award['pm']-award['pe']:.2%}"
                 final=result in ('冠军','亚军')
                 if entry and not final:detail+='  ·  '+info['major_progress']['outcome']
                 page(title,detail+('  ·  晋级决赛' if final else ''),'' if final else note)
@@ -119,7 +119,7 @@ def cards(d):
                     for j,g in enumerate(f['maps'],1):
                         i=int(g['score'][0]<g['score'][1]);wins[i]+=1
                         page(f"图 {j}  /  {g['map']}",f"半场 {ratio(g['half'])}   终场 {ratio(g['score'])}"+(f"   加时 {g['ot']} 轮" if g['ot'] else ''),
-                             f"{team}  {ratio(wins)}  {foe['name']}    个人表现 {g['performance'][0][me]:.2f}",
+                             f"{team}  {ratio(wins)}  {foe['name']}    个人表现 {performance(g['performance'][0][me])}",
                              '下半场心态失守' if g['hero_second']<g['hero_first'] else '')
                     assert wins==f['wins']
                     if 'highlight' in info:
@@ -143,7 +143,7 @@ def cards(d):
             cups.extend(e for e,v in r['elite'].items() if v=='冠军')
             cups.extend(r['ordinary'])
             page(f'{y}  /  年度荣誉',f"冠军 {r['titles']}    MVP {r['mvp']}    EVP {r['evp']}","冠军 · "+("、".join(cups) or "无"),*[v+'  ·  '+e for e,v in yr],
-                 '年度排名  '+r['band']+('（估算）' if y==2026 else ''),r.get('ranking_detail',{}).get('audit',''))
+                 '年度排名  '+r['band']+('（估算）' if y==2026 else ''),'')
             if r['band']!='榜外':top.append(f"{y} {r['band']}"+('（估算）' if y==2026 else ''))
             stats['第一']+=r['band']=='TOP1'
         if r.get("final_season"):continue
@@ -151,17 +151,17 @@ def cards(d):
         if r['switch'] is not None:moves.append('CS2 切换  '+('不适应，综合 '+fmt(r['ability'])+' → '+fmt(r['pre']) if r['switch'] else '适应'))
         if r['switch']:
             moves.append('切换后  '+'  '.join(f'{ATTR[j]} {fmt(v)}→{fmt(w)}' for j,(v,w) in enumerate(zip(r['attrs'],r['pre_x'])) if v!=w))
-            moves.append(f"天赋上限 {fmt(r['cap'])} → {fmt(r['after_cap'])}")
-        for j,v,w,gain in r['moves']:moves.append(f"{ATTR[j]}  {fmt(v)} → {fmt(w)}  ({(w-v)/10:+.1f})")
+            moves.append(f"天赋 {fmt(r['cap'])} → {fmt(r['after_cap'])}")
+        for j,v,w,gain in r['moves']:moves.append(f"{ATTR[j]}  {fmt(v)} → {fmt(w)}")
         if not r['moves']:moves.append('本次年终成长与下滑没有改变属性。')
         elif r['pre']==r['after']:
             used={0,1,2,3} if a['pos']=='主狙' else {0,1,2}
             if not any(i in used and before!=after for i,before,after,_ in r['moves']):
                 moves.append('本次变动没有改变参与位置评分的属性，因此综合不变。')
-            elif r['after']==r['after_cap']:moves.append('综合已达到天赋上限。')
+            elif r['after']==r['after_cap']:moves.append('综合已达到天赋。')
             else:moves.append('按位置加权并保留一位小数后，综合未变。')
-        page(f'{y}  /  年终变化',f"成长 {r['up_pct']:.1f}% {'命中' if r['up'] else '未中'}    下滑 {r['risk']:.1f}% {'命中' if r['down'] else '未中'}",
-             *moves,f"综合 {fmt(r['ability'])} → {fmt(r['after'])}    天赋上限 {fmt(r['after_cap'])}",
+        page(f'{y}  /  年终变化',f"成长 {'命中' if r['up'] else '未中'}    下滑 {'命中' if r['down'] else '未中'}",
+             *moves,f"综合 {fmt(r['ability'])} → {fmt(r['after'])}    天赋 {fmt(r['after_cap'])}",
              '下赛季接任主指挥' if r.get('turn') else '')
     last=d['seasons'][-1]
     ending=f"{last['year']} 年退役，{last['age']} 岁" if d['retired'] else f"截至 2026 年底未退役，{last['age']} 岁"+('（休赛）' if last['idle'] else '')
@@ -177,7 +177,7 @@ def cards(d):
     peak_line=f"在队峰值 {fmt(peak)}  ·  {best['year']} 年 {best['team']}"
     switch=next((r for r in d['seasons'] if r['switch']),None)
     if switch:
-        peak_line+=f"    CS2 切换后上限 {fmt(switch['after_cap'])}"
+        peak_line+=f"    CS2 切换后天赋 {fmt(switch['after_cap'])}"
     page('生涯档案  /  '+name,ending, ' → '.join(teams),
          f"在队 {stats['季']} 季    休赛 "+('、'.join(breaks) or '无'),peak_line,
          f"Major 参赛 {stats['参赛']}    决赛 {stats['决赛']}    冠军 {stats['Major冠军']}",
@@ -187,7 +187,8 @@ def cards(d):
     return out
 
 def save(d,deck):
-    directory=ROOT/'careers'
+    import os
+    directory=Path(os.getenv('CS_SAVE_ROOT') or ROOT/'careers')
     directory.mkdir(exist_ok=True)
     dest=Path(mkdtemp(prefix=datetime.now().strftime('%Y%m%d_%H%M%S_'),dir=directory))
     raw=json.dumps(d,ensure_ascii=False,indent=2)

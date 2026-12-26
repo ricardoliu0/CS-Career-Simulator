@@ -47,7 +47,7 @@ def openings(n):
             def born(r):
                 b=r.choices(range(3),(25,55,20))[0]
                 return r.randint(*((1997,1999),(2000,2005),(2006,2010))[b])
-            birth=W.roll('出生年份',born)
+            birth=W.choose('出生年份',range(1997,2011),[25/3]*3+[55/6]*6+[20/5]*5) if W.v211() else W.roll('出生年份',born)
             weights=(2,9,24,34,24,7)
             if W.state['version']>=204:
                 ages=[(a,w) for a,w in enumerate(weights,14) if 2016<=birth+a<=2025]
@@ -62,7 +62,7 @@ def openings(n):
                         W.show(f'{year} · {age} 岁确定出道')
                         break
                     checks+=1
-                    if W.test(f'{year} · {age} 岁出道',weight/remaining,'出道','继续下一年'):
+                    if W.test(f'{year} · {age} 岁出道',weight/remaining,'出道','未出道' if W.v211() else '继续下一年'):
                         break
                     remaining-=weight
                 break
@@ -81,25 +81,35 @@ def openings(n):
                 continue
             break
         while True:
-            a,d,h,s=[W.roll(attr,skill,lambda v:v/10) for attr in W.ATTR[:4]]
+            a,d,h,s=[W.roll(attr,skill,W.grade if W.v211() else lambda v:v/10,segments=W.grades([15,200,390,300,85,10])) for attr in W.ATTR[:4]]
             gap=s//100-a//100
             if gap>=0 and W.test('主狙判定',(20,35,50,65)[min(3,gap)]/100,'主狙','步枪'):
                 t=ct='主狙'
                 start=(20*a+5*d+15*h+60*s+50)//100
             else:
-                t=W.choose('T 方位置',T); ct=W.choose('CT 方位置',CT)
+                fit=[(a*wa+d*wd+h*wh)/1000 for wa,wd,wh in T.values()]
+                t=W.choose('T 方位置',T,[2**((v-max(fit))/5) for v in fit] if W.v211() else None); ct=W.choose('CT 方位置',CT)
                 def side(w):
                     return a*w[0]+d*w[1]+h*w[2]
                 start=(3*side(T[t])+2*side(CT[ct])+250)//500
             if start>=500: break
-            W.show('综合不足 50，重新抽取基础能力')
+            W.show('综合未达标，重新抽取基础能力')
 
-        W.show('位置',t,ct,'综合',start/10)
+        W.show('位置',t,ct,'综合',W.grade(start) if W.v211() else start/10)
         def talent(r):
             i=r.choices(range(5),(5,10,40,30,15))[0]
             edges=(0,.2,.4,.65,.85,1)
             return int(start+(1000-start)*r.uniform(edges[i],edges[i+1])+.5)
-        cap=W.roll('天赋上限',talent,lambda v:v/10)
+        if W.v211():
+            # Integrate the original piecewise uniform roll across rounded grade boundaries.
+            mass=Counter()
+            edges=[start+(1000-start)*p for p in (0,.2,.4,.65,.85,1)]
+            for lo,hi,q in zip(edges,edges[1:],(5,10,40,30,15)):
+                for g in range(4,11):
+                    overlap=max(0,min(hi,100*g+99.5)-max(lo,100*g-.5))
+                    if overlap:mass[W.grade(g*100)]+=q*overlap/(hi-lo)
+            cap=W.roll('天赋',talent,W.grade,segments=W.grades([mass[g] for g in 'SABCDE']))
+        else:cap=W.roll('天赋上限',talent,lambda v:v/10)
         assert 500<=start<=cap<=1000 and 14<=year-birth<=19
         yield year,age,country,t,start,cap,attempts,checks,ct,[a,d,h,s]
 
@@ -112,6 +122,10 @@ from bisect import bisect_right
 CODES='RU DK PL SE UA FI FR DE BG PT RO BY CZ GB NO RS ES SK HU XK LV BE LT EE MK BA NL CH HR IE ME AT GR LU BR AR UY CL CO PE US CA MX GT CN KZ MN TR TH IL KR SG ID MY UZ PH VN AZ HK JO LB GE IQ KG PK PS TW TJ AU NZ ZA'.split()
 NAMES='俄罗斯 丹麦 波兰 瑞典 乌克兰 芬兰 法国 德国 保加利亚 葡萄牙 罗马尼亚 白俄罗斯 捷克 英国 挪威 塞尔维亚 西班牙 斯洛伐克 匈牙利 科索沃 拉脱维亚 比利时 立陶宛 爱沙尼亚 北马其顿 波黑 荷兰 瑞士 克罗地亚 爱尔兰 黑山 奥地利 希腊 卢森堡 巴西 阿根廷 乌拉圭 智利 哥伦比亚 秘鲁 美国 加拿大 墨西哥 危地马拉 中国 哈萨克斯坦 蒙古 土耳其 泰国 以色列 韩国 新加坡 印度尼西亚 马来西亚 乌兹别克斯坦 菲律宾 越南 阿塞拜疆 中国香港 约旦 黎巴嫩 格鲁吉亚 伊拉克 吉尔吉斯斯坦 巴基斯坦 巴勒斯坦 中国台湾 塔吉克斯坦 澳大利亚 新西兰 南非'.split()
 ISO=dict(zip(NAMES,CODES,strict=True))
+COUNTRY={'AC': '阿森松岛', 'AD': '安道尔', 'AE': '阿拉伯联合酋长国', 'AF': '阿富汗', 'AG': '安提瓜和巴布达', 'AI': '安圭拉', 'AL': '阿尔巴尼亚', 'AM': '亚美尼亚', 'AN': '库拉索', 'AO': '安哥拉', 'AQ': '南极洲', 'AR': '阿根廷', 'AS': '美属萨摩亚', 'AT': '奥地利', 'AU': '澳大利亚', 'AW': '阿鲁巴', 'AX': '奥兰群岛', 'AZ': '阿塞拜疆', 'BA': '波斯尼亚和黑塞哥维那', 'BB': '巴巴多斯', 'BD': '孟加拉国', 'BE': '比利时', 'BF': '布基纳法索', 'BG': '保加利亚', 'BH': '巴林', 'BI': '布隆迪', 'BJ': '贝宁', 'BL': '圣巴泰勒米', 'BM': '百慕大', 'BN': '文莱', 'BO': '玻利维亚', 'BQ': '荷属加勒比区', 'BR': '巴西', 'BS': '巴哈马', 'BT': '不丹', 'BU': '缅甸', 'BV': '布韦岛', 'BW': '博茨瓦纳', 'BY': '白俄罗斯', 'BZ': '伯利兹', 'CA': '加拿大', 'CC': '科科斯（基林）群岛', 'CD': '刚果（金）', 'CF': '中非共和国', 'CG': '刚果（布）', 'CH': '瑞士', 'CI': '科特迪瓦', 'CK': '库克群岛', 'CL': '智利', 'CM': '喀麦隆', 'CN': '中国', 'CO': '哥伦比亚', 'CP': '克利珀顿岛', 'CQ': '萨克岛', 'CR': '哥斯达黎加', 'CS': '塞尔维亚', 'CU': '古巴', 'CV': '佛得角', 'CW': '库拉索', 'CX': '圣诞岛', 'CY': '塞浦路斯', 'CZ': '捷克', 'DD': '德国', 'DE': '德国', 'DG': '迪戈加西亚岛', 'DJ': '吉布提', 'DK': '丹麦', 'DM': '多米尼克', 'DO': '多米尼加共和国', 'DY': '贝宁', 'DZ': '阿尔及利亚', 'EA': '休达及梅利利亚', 'EC': '厄瓜多尔', 'EE': '爱沙尼亚', 'EG': '埃及', 'EH': '西撒哈拉', 'ER': '厄立特里亚', 'ES': '西班牙', 'ET': '埃塞俄比亚', 'EU': '欧洲混编', 'EZ': '欧元区', 'FI': '芬兰', 'FJ': '斐济', 'FK': '福克兰群岛', 'FM': '密克罗尼西亚', 'FO': '法罗群岛', 'FR': '法国', 'FX': '法国', 'GA': '加蓬', 'GB': '英国', 'GD': '格林纳达', 'GE': '格鲁吉亚', 'GF': '法属圭亚那', 'GG': '根西岛', 'GH': '加纳', 'GI': '直布罗陀', 'GL': '格陵兰', 'GM': '冈比亚', 'GN': '几内亚', 'GP': '瓜德罗普', 'GQ': '赤道几内亚', 'GR': '希腊', 'GS': '南乔治亚和南桑威奇群岛', 'GT': '危地马拉', 'GU': '关岛', 'GW': '几内亚比绍', 'GY': '圭亚那', 'HK': '中国香港', 'HM': '赫德岛和麦克唐纳群岛', 'HN': '洪都拉斯', 'HR': '克罗地亚', 'HT': '海地', 'HU': '匈牙利', 'HV': '布基纳法索', 'IC': '加纳利群岛', 'ID': '印度尼西亚', 'IE': '爱尔兰', 'IL': '以色列', 'IM': '马恩岛', 'IN': '印度', 'IO': '英属印度洋领地', 'IQ': '伊拉克', 'IR': '伊朗', 'IS': '冰岛', 'IT': '意大利', 'JE': '泽西岛', 'JM': '牙买加', 'JO': '约旦', 'JP': '日本', 'KE': '肯尼亚', 'KG': '吉尔吉斯斯坦', 'KH': '柬埔寨', 'KI': '基里巴斯', 'KM': '科摩罗', 'KN': '圣基茨和尼维斯', 'KP': '朝鲜', 'KR': '韩国', 'KW': '科威特', 'KY': '开曼群岛', 'KZ': '哈萨克斯坦', 'LA': '老挝', 'LB': '黎巴嫩', 'LC': '圣卢西亚', 'LI': '列支敦士登', 'LK': '斯里兰卡', 'LR': '利比里亚', 'LS': '莱索托', 'LT': '立陶宛', 'LU': '卢森堡', 'LV': '拉脱维亚', 'LY': '利比亚', 'MA': '摩洛哥', 'MC': '摩纳哥', 'MD': '摩尔多瓦', 'ME': '黑山', 'MF': '法属圣马丁', 'MG': '马达加斯加', 'MH': '马绍尔群岛', 'MK': '北马其顿', 'ML': '马里', 'MM': '缅甸', 'MN': '蒙古', 'MO': '中国澳门', 'MP': '北马里亚纳群岛', 'MQ': '马提尼克', 'MR': '毛里塔尼亚', 'MS': '蒙特塞拉特', 'MT': '马耳他', 'MU': '毛里求斯', 'MV': '马尔代夫', 'MW': '马拉维', 'MX': '墨西哥', 'MY': '马来西亚', 'MZ': '莫桑比克', 'NA': '纳米比亚', 'NC': '新喀里多尼亚', 'NE': '尼日尔', 'NF': '诺福克岛', 'NG': '尼日利亚', 'NH': '瓦努阿图', 'NI': '尼加拉瓜', 'NL': '荷兰', 'NO': '挪威', 'NP': '尼泊尔', 'NR': '瑙鲁', 'NU': '纽埃', 'NZ': '新西兰', 'OM': '阿曼', 'PA': '巴拿马', 'PE': '秘鲁', 'PF': '法属波利尼西亚', 'PG': '巴布亚新几内亚', 'PH': '菲律宾', 'PK': '巴基斯坦', 'PL': '波兰', 'PM': '圣皮埃尔和密克隆群岛', 'PN': '皮特凯恩群岛', 'PR': '波多黎各', 'PS': '巴勒斯坦领土', 'PT': '葡萄牙', 'PW': '帕劳', 'PY': '巴拉圭', 'QA': '卡塔尔', 'QO': '大洋洲边远群岛', 'RE': '留尼汪', 'RH': '津巴布韦', 'RO': '罗马尼亚', 'RS': '塞尔维亚', 'RU': '俄罗斯', 'RW': '卢旺达', 'SA': '沙特阿拉伯', 'SB': '所罗门群岛', 'SC': '塞舌尔', 'SD': '苏丹', 'SE': '瑞典', 'SG': '新加坡', 'SH': '圣赫勒拿', 'SI': '斯洛文尼亚', 'SJ': '斯瓦尔巴和扬马延', 'SK': '斯洛伐克', 'SL': '塞拉利昂', 'SM': '圣马力诺', 'SN': '塞内加尔', 'SO': '索马里', 'SR': '苏里南', 'SS': '南苏丹', 'ST': '圣多美和普林西比', 'SU': '俄罗斯', 'SV': '萨尔瓦多', 'SX': '荷属圣马丁', 'SY': '叙利亚', 'SZ': '斯威士兰', 'TA': '特里斯坦-达库尼亚群岛', 'TC': '特克斯和凯科斯群岛', 'TD': '乍得', 'TF': '法属南部领地', 'TG': '多哥', 'TH': '泰国', 'TJ': '塔吉克斯坦', 'TK': '托克劳', 'TL': '东帝汶', 'TM': '土库曼斯坦', 'TN': '突尼斯', 'TO': '汤加', 'TP': '东帝汶', 'TR': '土耳其', 'TT': '特立尼达和多巴哥', 'TV': '图瓦卢', 'TW': '中国台湾', 'TZ': '坦桑尼亚', 'UA': '乌克兰', 'UG': '乌干达', 'UK': '英国', 'UM': '美国本土外小岛屿', 'UN': '联合国', 'US': '美国', 'UY': '乌拉圭', 'UZ': '乌兹别克斯坦', 'VA': '梵蒂冈', 'VC': '圣文森特和格林纳丁斯', 'VD': '越南', 'VE': '委内瑞拉', 'VG': '英属维尔京群岛', 'VI': '美属维尔京群岛', 'VN': '越南', 'VU': '瓦努阿图', 'WF': '瓦利斯和富图纳', 'WS': '萨摩亚', 'XA': '伪地区', 'XB': '伪双向语言地区', 'XK': '科索沃', 'YD': '也门', 'YE': '也门', 'YT': '马约特', 'YU': '塞尔维亚', 'ZA': '南非', 'ZM': '赞比亚', 'ZR': '刚果（金）', 'ZW': '津巴布韦', 'ZZ': '未知地区', '混编': '国际混编'}
+COUNTRY.update(zip(CODES,NAMES))
+def nation(k):return COUNTRY.get(k,k)
+
 LANG={'很高':[35,40,19,5,1],'较高':[23,38,28,9,2],'中等':[12,28,36,19,5],'较低':[6,18,34,30,12],'很低':[3,10,27,37,23]}
 COMM=[[55,45,0,0],[52,48,0,0],[42,53,5,0],[15,45,35,5],[4,21,45,30]]
 WEIGHT=[[.2,1.8,23,75],[1,6,36,57],[4,15,46,35],[12,28,42,18]]
@@ -148,7 +162,7 @@ def pools():
             assert len(raw)==5 and len(names)==5
             if None not in raw:
                 templates[group].append(tuple(sorted(raw,reverse=True)))
-            meta[y,k]=(group,names)
+            meta[y,k]=(group,l.split('|'))
     assert not rows and len(rosters)==1706
     return {'正式':data},{x['country_or_region']:x['english_group'] for x in w},{x['continent']:float(x['continent_pct']) for x in w}
 
@@ -206,7 +220,7 @@ tie=Random(SEED+501)
 aw_rng=Random(SEED+503)
 LOWER_TENTHS=60  # (72.85-68)*5*48814/198547 = 5.96 points per missing slot
 counts=Counter()
-def record(aw,ig,s,lead,sniper,start,raw):
+def record(aw,ig,s,lead,sniper,start,raw,names):
     c=Counter()
     c['n']+=1
     c['指挥']+=lead
@@ -217,7 +231,7 @@ def record(aw,ig,s,lead,sniper,start,raw):
     weakest=[i for i in rifles if s[i]==low]
     forced=sniper and not lead and aw==ig
     dual=sniper and (forced or s[aw]-low>=100)
-    drop=aw if sniper and not dual else W.choose('同分接替席位',weakest,display=lambda i:i+1)
+    drop=aw if sniper and not dual else W.choose('换谁' if W.v214() else '同分接替席位',weakest,display=lambda i:names[i] if W.v214() else i+1)
     assert (lead or drop!=ig) and (sniper or drop!=aw)
     c['同分抽签']+=len(weakest)>1 and drop!=aw
     c['双狙']+=dual
@@ -234,6 +248,18 @@ def record(aw,ig,s,lead,sniper,start,raw):
     return c,drop,dual
 
 summary=defaultdict(Counter)
+def complete_attrs(x,tac,coop,v):
+        x.extend([0]*7)
+        grade=9-bisect_left((.005,.04,.14,.35,.74),tac)
+        for ix,weights0 in [(4,(1,15,35,34,12,3)),(5,None),(6,(1,9,30,35,22,3)),(7,(1,9,30,35,22,3)),(8,(0,0,55,45,0,0)),(9,None),(10,None)]:
+            def attr(r):
+                g=r.choices(range(9,3,-1),weights0)[0] if weights0 else grade if ix==5 else 7 if (coop if ix==9 else v)<.55 else 6
+                return g*100+r.randrange(51 if g==9 else 100)
+            if W.v211() and weights0 is None:
+                with W.batch('档内数值'):x[ix]=W.roll(W.ATTR[ix],attr)
+            elif W.v211():x[ix]=W.roll(W.ATTR[ix],attr,W.grade,segments=W.grades(weights0))
+            else:x[ix]=W.roll(W.ATTR[ix],attr,lambda n:n/10)
+
 def debut(n,inputs):
     data,lang,continents=inputs
     @lru_cache(None)
@@ -260,14 +286,25 @@ def debut(n,inputs):
         total+=attempts
         checks+=trials
         first+=attempts==1
-        early=W.test('早熟',(0,5,10,20,35,50)[bisect_left((899,929,949,969,989),cap)]/100)
-        if early and start<750 and cap>=970 and W.test('首年暴击',.5):
-            rate=W.roll('暴击比例',lambda r:r.randint(40,60),lambda v:f'{v}%')
-            crit+=1
-            start+=min(880-start,((cap-start)*rate+50)//100)
+        with (W.batch('隐藏特性') if W.v211() else nullcontext()):
+            early=W.test('早熟',(0,5,10,20,35,50)[bisect_left((899,929,949,969,989),cap)]/100)
+            if early and start<750 and cap>=970 and W.test('首年暴击',.5):
+                rate=W.roll('暴击比例',lambda r:r.randint(40,60),lambda v:f'{v}%')
+                crit+=1
+                start+=min(880-start,((cap-start)*rate+50)//100)
         group=lang[country]
-        eng=0 if group=='常用英语*' else W.choose('英语档位',range(5),LANG.get(group,LANG['中等']))
-        v=W.number('沟通',lambda u:('良好' if u<.55 else '一般')+' · 语言档 '+str(pick(range(4),COMM[eng],u)))
+        if W.v211():
+            with W.batch('语言背景'):
+                eng=0 if group=='常用英语*' else W.choose('英语档位',range(5),LANG.get(group,LANG['中等']))
+            v=W.number('沟通',lambda u:'B' if u<.55 else 'C',(.55,))
+        else:
+            eng=0 if group=='常用英语*' else W.choose('英语档位',range(5),LANG.get(group,LANG['中等']))
+            v=W.number('沟通',lambda u:('良好' if u<.55 else '一般')+' · 语言档 '+str(pick(range(4),COMM[eng],u)))
+        if W.v212():
+            bounds=(.005,.04,.14,.35,.74)
+            tac=W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
+            coop=W.number('团队协作',lambda v:'B' if v<.55 else 'C',(.55,))
+            complete_attrs(skills,tac,coop,v)
         comm=pick(range(4),COMM[eng],v)
         band=bisect_right([3250,3750,4250],3*start+2*cap)
         home=ISO[country]
@@ -276,19 +313,27 @@ def debut(n,inputs):
             p=(60 if num==1 else 35 if num<=3 else 15)+(8,0,-12,-22)[comm]
             p+=(-8 if age<17 else 5 if age>=18 else 0)-5*strong
             p-=10 if y==2016 else 5 if y<=2020 else 0
-            intl=not num or (bool(foreign) and W.test('签约方向',max(5,min(90,p))/100,'海外','本土'))
+            intl=not num or (bool(foreign) and W.test('签约方向',max(5,min(90,p))/100,'非本国战队' if W.v211() else '海外','本国战队' if W.v211() else '本土'))
             if intl:
                 a=W.choose('目的大洲',foreign,[continents[k] for k in foreign])
                 nations=foreign[a]
-                pool=nations[W.choose('战队地区',nations)]
+                pool=nations[W.choose('战队地区',nations,display=nation if W.v212() else str)]
             else: pool=local
             slots=sorted(pool)
             weights=[WEIGHT[band][i]*(1.5 if not intl and i<2 else 1) for i in slots]
-            tier=W.choose('首队档位',slots,weights,lambda v:['TOP10','TOP20','TOP50','榜外或其他'][v])
-            tid=W.choose('首队',pool[tier],display=lambda k:team_name(y,k))
-            # Same communication roll for both language contexts.
-            tac=W.number('战术档',lambda v:'SABCDE'[bisect_left((.005,.04,.14,.35,.74),v)])
-            coop=W.number('团队协作档',lambda v:'B' if v<.55 else 'C')
+            if W.v211():
+                choices_by_team=[(i,k,w/len(pool[i])) for i,w in zip(slots,weights) for k in pool[i]]
+                tier,tid,_=W.choose('首队',choices_by_team,[t[2] for t in choices_by_team],lambda t:team_name(y,t[1]))
+                if not W.v212():
+                    bounds=(.005,.04,.14,.35,.74)
+                    tac=W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
+                    coop=W.number('团队协作',lambda v:'B' if v<.55 else 'C',(.55,))
+            else:
+                tier=W.choose('首队档位',slots,weights,lambda v:['TOP10','TOP20','TOP50','榜外或其他'][v])
+                tid=W.choose('首队',pool[tier],display=lambda k:team_name(y,k))
+                # Same communication roll for both language contexts.
+                tac=W.number('战术档',lambda v:'SABCDE'[bisect_left((.005,.04,.14,.35,.74),v)])
+                coop=W.number('团队协作档',lambda v:'B' if v<.55 else 'C')
             chance=.4 if tac<.005 else .22 if tac<.04 else .08 if tac<.14 else 0
             lead=coop<.55 and (v<.55 if not intl else comm==0) and W.test('兼任指挥',chance)
             sniper=pos=='主狙'
@@ -324,7 +369,8 @@ def debut(n,inputs):
             g['n']+=1
             g['missing']+=raw.count(None)
             g['score']+=sum(s)
-            c,drop,dual=record(aw,ig,s,lead,sniper,start,raw)
+            c,drop,dual=record(aw,ig,s,lead,sniper,start,raw,names)
+            if hasattr(W,'news'):W.news('换谁',team_name(y,tid),W.state['id'],names[drop])
 
             yield y,age,home,start,cap,lead,sniper,tid,aw,ig,s,drop,comm,pos,ct,skills,early,tac,coop,v,intl
 import json, sys
@@ -455,7 +501,7 @@ def departures(rows,major,cups):
     return W.choose('队友离队名单',[g for g,w in outcomes],weights,
                     lambda g:'、'.join(player_name(p) for i,p,*_ in rows if i in g) or '无人离队')
 
-def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded):
+def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded,outgoing):
     """Return seat -> (player_id, score in tenths, source). Pass actual only for forced gaps.
     Both maps exclude original five and contain id -> (score, AWP, IGL, destination_hit).
     """
@@ -466,7 +512,9 @@ def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded):
     order=[]
     for priority in sorted({(i!=ig,i not in aw) for i in seats}):
         group=sorted(i for i in seats if (i!=ig,i not in aw)==priority)
-        if len(group)>1:group=W.roll('同优先级补员顺序',lambda r:r.sample(group,len(group)),lambda seq:[i+1 for i in seq])
+        if len(group)>1 and W.v211():
+            with W.batch('补员顺序'):group=W.roll('顺序',lambda r:r.sample(group,len(group)))
+        elif len(group)>1:group=W.roll('同优先级补员顺序',lambda r:r.sample(group,len(group)),lambda seq:[i+1 for i in seq])
         order.extend(group)
     for i in order:
         for source,rows in (('market',market),('roster',actual),('new',backup[0]),('gap',backup[1])):
@@ -488,9 +536,11 @@ def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded):
             if W.v207():
                 total=sum(PROBS[h] for h in keys)
                 W.show('补员档位概率', '  '.join(f'{h}档 {PROBS[h]/total:.1%}（{len(bins[h])}人）' for h in keys))
-            j=W.choose('补员档位',keys,[PROBS[h] for h in keys])
+            if W.v212():W.show('即将替换',outgoing(i))
+            j=W.choose('补员档位',keys,[PROBS[h] for h in keys],lambda h:['大幅补强','补强','平换','削弱','大幅削弱'][h] if W.v211() else h)
             items=bins[j]
             p,s,_=W.choose('补员',items,[row[2] for row in items],lambda t:player_name(t[0]))
+            if W.v212():W.show('阵容变动',outgoing(i),'→',player_name(p))
             used.add(p)
             out[i]=(p,s,'annual' if source=='market' and p in expanded else source)
             break
@@ -535,10 +585,10 @@ RANGES={'B':((30,60),(60,100),(100,150)),
         'C':((50,90),(90,140),(140,200)),
         'D':((70,120),(120,180),(180,250))}
 
-def gain_size(tag,v):
+def gain_size(tag,v,spans=None):
     if tag=='A': return amount(v)
     j=0 if v<.55 else 1 if v<.90 else 2
-    lo,hi=RANGES[tag[0]][j]
+    lo,hi=(spans or RANGES[tag[0]])[j]
     q=(v-(0,.55,.90)[j])/(.55,.35,.10)[j]
     return min(hi,lo+int(q*(hi-lo+1)))
 
@@ -547,6 +597,8 @@ def gain_size(tag,v):
 def season(x,w,base,cap,age,u,j,early,keep,record,idle,lead):
     age_factor=(140,130,115,100,90,75,60,40)[bisect_left((16,18,20,22,24,27,30),age)]
     career_factor=(180,150,125,100,85,65,50,40,30,20)[min(j,10)-1]
+    # Only season one uses a wider lower growth band. Existing saves replay unchanged.
+    growth_spans=((40,120),*RANGES['D'][1:]) if j==1 and W.state['version']>=213 else RANGES['D']
     rise,fall=risks(age)
     att=(x[8]-700)/10
     up=W.test('年终成长',(rise+.4*att)*(.5 if idle else 1)/100)
@@ -577,21 +629,45 @@ def season(x,w,base,cap,age,u,j,early,keep,record,idle,lead):
         options[i]=0
         before=x[i]
         boost=(150 if j==1 else 125) if early and j<=2 and i<4 and w[i] else 100
-        delta=W.roll(W.ATTR[i]+' · 原始幅度',lambda r:(gain_size('D',r.random())*age_factor*career_factor*boost+500000)//1000000 if gain else amount(r.random()),lambda v:v/10)
-        x[i]=min(1000,before+delta) if gain else max(0,before-delta)
-        if i<4 and w[i]:
-            if gain and score(x,w)>cap:
-                # Max increment that still rounds to no more than the talent cap.
-                other=sum(x[j]*w[j] for j in range(4) if j!=i)
-                x[i]=max(before,(100*cap+49-other)//w[i])
-            if gain and keep<100:
-                # Only scale the feasible gain beyond the protected score.
-                raw=sum(x[k]*w[k] for k in range(4))
-                excess=min((x[i]-before)*w[i],max(0,raw-100*max(900,record)))
-                x[i]-=(excess*(100-keep)+50*w[i])//(100*w[i])
-                assert before<=x[i]<=1000
+        if W.v211():
+            def adjusted(delta):
+                value=min(1000,before+delta) if gain else max(0,before-delta)
+                if gain and i<4 and w[i]:
+                    other=sum(x[k]*w[k] for k in range(4) if k!=i)
+                    if (other+value*w[i]+50)//100>cap:
+                        value=max(before,(100*cap+49-other)//w[i])
+                    if keep<100:
+                        excess=min((value-before)*w[i],max(0,other+value*w[i]-100*max(900,record)))
+                        value-=(excess*(100-keep)+50*w[i])//(100*w[i])
+                return value
+            def change_at(u):
+                return adjusted((gain_size('D',u,growth_spans)*age_factor*career_factor*boost+500000)//1000000 if gain else amount(u))
+            spans=growth_spans if gain else ((10,30),(31,50),(51,99))
+            masses=Counter()
+            for (lo,hi),start_q,q in zip(spans,(0,.55,.90),(.55,.35,.1)):
+                size=hi-lo+1
+                for k in range(size):masses[W.grade(change_at(start_q+q*(k+.5)/size))]+=q/size
+            if W.v212():
+                W.show(W.ATTR[i],'当前',W.grade(before),'·',('仅有一个可达等第，实际变化仍在转动时抽取' if len(masses)==1 else '按实际变化后的等第展示'))
+            x[i]=W.roll(W.ATTR[i]+(' · 成长后' if gain else ' · 下滑后'),lambda r:change_at(r.random()),W.grade,segments=W.grades([masses[g] for g in 'SABCDE']))
             current=min(cap,score(x,w))
-        W.show(W.ATTR[i],before/10,'→',x[i]/10,'综合',current/10)
+            W.show(W.ATTR[i],W.grade(before),'→',W.grade(x[i]),'综合',W.grade(current))
+        else:
+            delta=W.roll(W.ATTR[i]+' · 原始幅度',lambda r:(gain_size('D',r.random())*age_factor*career_factor*boost+500000)//1000000 if gain else amount(r.random()),lambda v:v/10)
+            x[i]=min(1000,before+delta) if gain else max(0,before-delta)
+            if i<4 and w[i]:
+                if gain and score(x,w)>cap:
+                    # Max increment that still rounds to no more than the talent cap.
+                    other=sum(x[j]*w[j] for j in range(4) if j!=i)
+                    x[i]=max(before,(100*cap+49-other)//w[i])
+                if gain and keep<100:
+                    # Only scale the feasible gain beyond the protected score.
+                    raw=sum(x[k]*w[k] for k in range(4))
+                    excess=min((x[i]-before)*w[i],max(0,raw-100*max(900,record)))
+                    x[i]-=(excess*(100-keep)+50*w[i])//(100*w[i])
+                    assert before<=x[i]<=1000
+                current=min(cap,score(x,w))
+            W.show(W.ATTR[i],before/10,'→',x[i]/10,'综合',current/10)
         moves.append((i,before,x[i],gain))
         return True
     if up:
@@ -743,6 +819,27 @@ def bucket_index(r):
     return bisect_left([10,20,50,100],r)
 
 
+def destination_mass(groups,pref,home,comm,area,origin,continents,info,z,weight):
+    # Marginalize the original tier -> home/foreign -> continent -> team tree.
+    # Then sample the region first and the exact team conditionally.
+    mass=defaultdict(dict)
+    for g,teams in groups.items():
+        local=[t for t in teams if info[z,t][0]==home]
+        abroad=defaultdict(list)
+        for t in teams:
+            if info[z,t][0]!=home:abroad[info[z,t][1]].append(t)
+        intl=(60 if len(local)==1 else 35 if len(local)<=3 else 15)+(8,0,-12,-22)[comm]
+        p=0 if not abroad else 1 if not local else max(5,min(90,intl))/100
+        def add(region,bucket,share):
+            if not bucket or not share:return
+            total=sum(weight(t) for t in bucket)
+            for t in bucket:mass[region][t]=pref[g+1]*share*weight(t)/total
+        add(nation(home)+' · 本国战队',local,1-p)
+        weights={a:continents.get(a,1)*(1.3 if a in (area,origin) else 1) for a in abroad}
+        for a in sorted(abroad):
+            add(a+' · 非本国战队',abroad[a],p*weights[a]/sum(weights.values()))
+    return mass
+
 def generate():
     from types import SimpleNamespace
     args=SimpleNamespace(n=1,inputs=None)
@@ -769,7 +866,7 @@ def generate():
     settings=json.loads(args.inputs.read_text(encoding='utf-8-sig')) if args.inputs else {}
     rng=Random(SEED+2)
     def chance(label,p): return W.test(label,p/100)
-    def draw(label,items,weights): return W.choose(label,items,weights,lambda v:team_name(z,v) if label=='转会目的队' else {-1:'升档',0:'同档',1:'降档'}[v] if label=='转会档位' else v+1 if label=='调整席位' else v)
+    def draw(label,items,weights): return W.choose(label,items,weights,lambda v:team_name(z,v) if label=='转会目的队' else {-1:'升档',0:'同档',1:'降档'}[v] if label=='转会档位' else (resolve(v,ids[v]) if W.v211() else v+1) if label=='调整席位' else v)
     C=Counter()
     log=io.StringIO()
     with (ROOT/'country_weights.csv').open(encoding='utf-8-sig') as f:
@@ -782,7 +879,7 @@ def generate():
     annual_top=AnnualTop(SEED)
     growth=Random(SEED+200)
     for num,(y,age,home,skill,cap,lead,sniper,k,aw,ig,s,me,comm,pos,ct,x,early,tac,coop,v,intl) in enumerate(debut(args.n,inputs),1):
-        background=W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘 家庭熏陶'.split(),[30,22,16,8,8,7,6,3])
+        background=W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘'.split(),[22,16,10,8,8,6,30]) if W.v211() else W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘 家庭熏陶'.split(),[30,22,16,8,8,7,6,3])
         n,area,r,ids,_,_=info[y,k]
         baseline=rating(s,rankings.bonus.get((y,ids[ig]),1))
         roster_year,roster_key=y,k
@@ -794,13 +891,7 @@ def generate():
         if lead: ig=me
         tenure=[1]*5
         idle=False
-        x.extend([0]*7)
-        grade=9-bisect_left((.005,.04,.14,.35,.74),tac)
-        for ix,weights0 in [(4,(1,15,35,34,12,3)),(5,None),(6,(1,9,30,35,22,3)),(7,(1,9,30,35,22,3)),(8,(0,0,55,45,0,0)),(9,None),(10,None)]:
-            def attr(r):
-                g=r.choices(range(9,3,-1),weights0)[0] if weights0 else grade if ix==5 else 7 if (coop if ix==9 else v)<.55 else 6
-                return g*100+r.randrange(51 if g==9 else 100)
-            x[ix]=W.roll(W.ATTR[ix],attr,lambda n:n/10)
+        if not W.v212():complete_attrs(x,tac,coop,v)
         penalty=(700 if v<.55 else 600)-(700-100*comm)
         w=weights(pos,ct)
         options=[2 if wi else 1 for wi in w]+[.25,1,1,1,.25,.25,1]
@@ -808,7 +899,7 @@ def generate():
         assert score(x,w)==skill
         core=4
         identity=dict(country=NAMES[CODES.index(home)],birth=y-age,debut=y,age=age,reason=background,cap=cap,initial=skill,attrs=list(x),early=early,pos=pos,ct=ct)
-        W.show('建档完成',identity['country'],y-age,'年出生',y,'年出道',background,'综合',skill/10,'上限',cap/10)
+        W.show('建档完成',identity['country'],y-age,'年出生',y,'年出道',background,'综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(cap) if W.v211() else cap/10)
         reason='出道'
         joined=True
         protect=None
@@ -821,7 +912,7 @@ def generate():
             top=999
             rec=dict(year=z-1,age=age,idle=idle,reason=reason,ability=skill,attrs=list(x),cap=cap,lead=lead)
             seasons.append(rec)
-            W.show('━━',z-1,age,'岁',reason,'休赛' if idle else team_name(z-1,k),skill/10)
+            W.show('━━',z-1,age,'岁',reason,'休赛' if idle else team_name(z-1,k),W.grade(skill) if W.v211() else skill/10)
             if not idle:
                 active=s.copy()
                 fn=major_test.finals
@@ -842,7 +933,13 @@ def generate():
                 award_offset=len(log.getvalue().splitlines())
                 if W.v207():
                     titles,mvps,evps,elite_rows,ordinary=nonmajor.season(num,z-1,world,area,core,log,k,power,active,me)
+                if W.v207() and hasattr(W,'news'):
+                    for event,place in elite_rows.items():
+                        if place not in ('未邀请','核心不足落选','入围出局'):W.news('超精',event,'未进淘汰赛' if place=='八强前' else place)
                 best,yearly,major_rows=major_test.season(num,z-1,k,world,local,ids,core,age,e,log,area,me,aw,ig,pos,ct,roster_year,roster_key,active,power,x)
+                if hasattr(W,'news'):
+                    for event,place in major_rows.items():
+                        if place!='未入选':W.news('Major',event.replace('_',' '),'未进淘汰赛' if place=='八强前' else place)
                 if not W.v207():
                     titles,mvps,evps,elite_rows,ordinary=nonmajor.season(num,z-1,world,area,core,log,k,power,active,me)
                 e=dict(e,other_cups=titles,major=best,major_count=yearly['win'],
@@ -898,6 +995,8 @@ def generate():
                     for ix in (0,1,2,3,5,6,7): x[ix]=max(0,x[ix]-100)
                     cap=max(0,cap-100)
                     skill=min(cap,score(x,w))
+            if z-1==2023 and bad and hasattr(W,'news'):
+                W.news('切换影响','CS2 切换不适应',*[W.ATTR[i]+' '+W.grade(old_v)+' → '+W.grade(new_v) for i,(old_v,new_v) in enumerate(zip(rec['attrs'],x)) if W.grade(old_v)!=W.grade(new_v)])
             rec.update(switch=bad if z-1==2023 else None,pre=skill,pre_x=list(x))
             prior=skill
             high=max(path)
@@ -905,7 +1004,7 @@ def generate():
             keep=KEEP['F'][bisect_left(CUTS,max(path[:4]))] if season_no>=4 and high<930 else 100
             skill,risk,down,up,up_pct,moves=season(x,w,options,cap,age,None,
                                    season_no,early,keep,high,idle,lead)
-            W.show('年终综合',skill/10,'上限',cap/10)
+            W.show('年终综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(cap) if W.v211() else cap/10)
             rec.update(up=up,down=down,risk=risk,up_pct=up_pct,moves=moves,after=skill,after_x=list(x),after_cap=cap)
             path.append(skill)
             comm=max(0,min(3,7-(x[10]-penalty)//100))
@@ -933,7 +1032,7 @@ def generate():
                 C['TOP退役保护']+=int(top<=20)
                 C['28岁以上年']+=1
                 if not lead and eligible and z<=2026: C['可转型年']+=1
-                u=W.number('退役与转型',lambda v:'退役' if v*100<ret else '转指挥' if z<=2026 and not lead and e.get('eligible_igl',eligible) and v*100<min(90,ret+min(25,turn)+4*low+5*idle) else '继续')*100
+                u=W.number('退役与转型',lambda v:'退役' if v*100<ret else '转指挥' if z<=2026 and not lead and e.get('eligible_igl',eligible) and v*100<min(90,ret+min(25,turn)+4*low+5*idle) else '继续',(ret/100,min(90,ret+min(25,turn)+4*low+5*idle)/100))*100
                 rec['ret_pct']=ret
                 if u<ret:
                     C['退役']+=1
@@ -1011,6 +1110,8 @@ def generate():
                 target=None
                 protect=None
                 reason='留队'
+                if hasattr(W,'news') and gone:
+                    W.news('窗口名单','可跟随：'+'、'.join(player_name(f[-1]) for f in friends) if friends else '无符合跟随条件的队友')
                 if friends:
                     priority=max(f[:3] for f in friends)
                     long,_,_,_,t,p=W.choose('跟随对象',[f for f in friends if f[:3]==priority],display=lambda f:fn.names.get(f[-1],f[-1]))
@@ -1036,13 +1137,14 @@ def generate():
                                     prob=((15,35,60,80),(25,55,80,95))[standing-3][j]
                                     prob+=dict(S=-15,A=-10,B=-5,C=0,D=10,E=20)[e.get('attitude',attitude)]-20*lead
                                     kicked=chance('被踢',max(0,min(100,prob)))
+                    if W.v212() and not seek and gone:W.show('常规转会留队，需先补齐空缺席位',len(gone))
                     if separate and not W.v209() and not seek:W.show('常规转会判定 · 留队')
             def destination(opts):
                 marks=[{ 'S':(90,2),'elite':(96,4),'major':(99,5)}[m] for m in awards]
                 C['TOP招募判定']+=int(top<=20)
                 if top<=20: marks.append((99,5) if top<=5 else (97,4) if top<=10 else (92,3))
                 elite=[t for t in opts if info[z,t][2]<=20]
-                if elite and any(chance('强队招募',p) for p,_ in marks): opts=elite
+                if elite and any(chance('缺员转队 · 强队招募' if W.v212() and reason=='缺员转队' else '强队招募',p) for p,_ in marks): opts=elite
                 ratio=(.7,.85,.95,1)[bisect_left([20,23,26],age)]
                 recruit=skill*ratio+cap*(1-ratio)+10*sum(b for _,b in marks)
                 pref=(5,30,65) if kicked or diff<=-50 else (60,32,8) if diff>=50 or awards else (25,50,25)
@@ -1051,20 +1153,29 @@ def generate():
                     rank=info[z,t][2]
                     d=tier(rank)-tier(r)
                     groups[-1 if d<0 or (tier(r)==0 and rank<r) else int(d>0)].append(t)
+                def weight(t):
+                    d=tier(info[z,t][2])-tier(r)
+                    cross=(1 if skill>=900 else .8 if skill>=850 else .6 if skill>=800 else .4) if d<=-2 else .4 if d>=2 else 1
+                    return cross*WEIGHT[bisect_right([650,750,850],recruit)][tier(info[z,t][2])]
+                if W.v212():
+                    dist=destination_mass(groups,pref,home,comm,area,origin[home],inputs[2],info,z,weight)
+                    region_choice=W.choose('转会地区',dist,[sum(v.values()) for v in dist.values()])
+                    teams=dist[region_choice]
+                    tiers={t:('升档','同档','降档')[g+1] for g,subset in groups.items() for t in subset}
+                    def detail(t):
+                        nationality,zone=info[z,t][:2]
+                        return f'{team_name(z,t)} · {nation(nationality)} · {zone} · {tiers[t]}'
+                    return W.choose('转会目的队',teams,teams.values(),detail)
                 g=draw('转会档位',list(groups),[pref[x+1] for x in groups])
                 opts=groups[g]
                 local=[t for t in opts if info[z,t][0]==home]
                 foreign=[t for t in opts if info[z,t][0]!=home]
                 intl=(60 if len(local)==1 else 35 if len(local)<=3 else 15)+(8,0,-12,-22)[comm]
-                if local and (not foreign or not chance('海外转会',max(5,min(90,intl)))): opts=local
+                if local and (not foreign or not (W.test('签约球队归属',max(5,min(90,intl))/100,'非本国战队','本国战队') if W.v211() else chance('海外转会',max(5,min(90,intl))))): opts=local
                 elif foreign:
                     areas=sorted({info[z,t][1] for t in foreign})
                     a=draw('转会地区',areas,[inputs[2].get(x,1)*(1.3 if x in (area,origin[home]) else 1) for x in areas])
                     opts=[t for t in foreign if info[z,t][1]==a]
-                def weight(t):
-                    d=tier(info[z,t][2])-tier(r)
-                    cross=(1 if skill>=900 else .8 if skill>=850 else .6 if skill>=800 else .4) if d<=-2 else .4 if d>=2 else 1
-                    return cross*WEIGHT[bisect_right([650,750,850],recruit)][tier(info[z,t][2])]
                 return draw('转会目的队',opts,[weight(t) for t in opts])
             if seek:
                 reason='复出' if idle else '解散' if disband else '被踢' if kicked else '主动'
@@ -1100,8 +1211,12 @@ def generate():
                     if aw is None: aw=W.choose('主狙席位',range(5),display=lambda i:i+1)
                     rifles=[i for i in range(5) if i!=aw and (lead or i!=ig) and ids[i]!=protect]
                     low=min(s[i] for i in rifles)
-                    me=W.choose('接替席位',[i for i in rifles if s[i]==low],display=lambda i:i+1)
-                    if sniper and ids[aw]!=protect and (lead or aw!=ig) and s[aw]-low<100: me=aw
+                    take_aw=sniper and ids[aw]!=protect and (lead or aw!=ig) and s[aw]-low<100
+                    def replaced(i):return major_test.finals.original[roster_year,roster_key][i][1]
+                    if not (W.v214() and take_aw):
+                        me=W.choose('换谁' if W.v214() else '接替席位',[i for i in rifles if s[i]==low],display=replaced if W.v214() else lambda i:i+1)
+                    if take_aw:me=aw
+                    if hasattr(W,'news'):W.news('换谁',team_name(z,k),W.state['id'],replaced(me))
                     guns={aw}
                     if sniper: guns.add(me)
                     if lead: ig=me
@@ -1145,7 +1260,7 @@ def generate():
                         if when<=z:
                             for pool in (m,h,*b,expanded): pool.pop(pid,None)
                     def take(seats,forced):
-                        result=replace(seats,s,guns,ig,r,m,h if forced else {},rng,b if forced else [{},{}],expanded)
+                        result=replace(seats,s,guns,ig,r,m,h if forced else {},rng,b if forced else [{},{}],expanded,lambda index:resolve(index,ids[index]))
                         for p,_,_ in result.values():
                             for pool in (m,h,*b,expanded): pool.pop(p,None)
                         changed.update(result)
@@ -1157,13 +1272,15 @@ def generate():
                         assert not joined and attempt==0
                         opts=[t for t in years[z] if t not in (old,k) and info[z,t][2]<=100]
                         if not opts:
+                            if W.v212():W.show('原队未能补齐五人阵容，暂无其他战队可选')
                             reason='无队休赛'
                             C['无队休赛']+=1
                             C['休赛']+=1
                             idle=True
                             break
-                        target=destination(opts)
+                        if W.v212():W.show('缺员转队 · 原队未能补齐五人阵容，重新寻找战队')
                         reason='缺员转队'
+                        target=destination(opts)
                         continue
                     optional=[i for i in mates if i not in gone and ids[i]!=protect]
                     while optional and len(changed)<wanted:

@@ -4,6 +4,32 @@ from collections import Counter,defaultdict
 from random import Random
 from bisect import bisect_left
 import json
+from math import comb
+
+def performance(v):
+    return 'EDCBAS'[bisect_left((.69,.84,.99,1.14,1.29),v)]
+
+def perf_weights(v,big):
+    shift=max(-.06,min(.06,(big-70)*.002))
+    result=Counter()
+    for (lo,hi),mass in zip(((-65,-36),(-35,-16),(-15,15),(16,35),(36,85)),(.12-shift,.20,.36,.20,.12+shift)):
+        for raw in range(lo,hi+1):
+            factor=round(max(.30,min(2.20,1+.004*(v/10-75)+raw/100)),2)
+            result[performance(factor)]+=mass/(hi-lo+1)
+    return result
+
+def score_weights(a,b,goal,p):
+    pending={(a,b):1.}
+    end=Counter()
+    while pending:
+        new=Counter()
+        for (i,j),mass in pending.items():
+            if max(i,j)==goal or i==j==goal-1:end[f'{i}:{j}']+=mass
+            else:
+                new[i+1,j]+=mass*p
+                new[i,j+1]+=mass*(1-p)
+        pending=new
+    return list(end.items())
 
 from live_major_highlights import Highlights
 class Series:
@@ -30,11 +56,15 @@ class Series:
         # Rifle subroles are pooled. Each player gets one independent roll.
         for seats in zip(*order,strict=True):
             label='  vs  '.join(pair[i]['players'][j]['name'] for i,j in enumerate(seats))
-            values=W.roll(label,lambda r:[self.perf(teams[i][j],big if i==0 and j==me else 70,r) for i,j in enumerate(seats)],lambda a:'  |  '.join(f'{v:.2f}' for v in a),dual=True)
+            pairs=None
+            if W.v211():
+                left,right=[perf_weights(teams[i][j],big if i==0 and j==me else 70) for i,j in enumerate(seats)]
+                pairs=[(a+'  |  '+b,u*v) for a,u in left.items() for b,v in right.items()]
+            values=W.roll(label,lambda r:[self.perf(teams[i][j],big if i==0 and j==me else 70,r) for i,j in enumerate(seats)],lambda a:'  |  '.join(performance(v) if W.v211() else f'{v:.2f}' for v in a),dual=True,segments=pairs,duo=[pair[i]['players'][j]['name'] for i,j in enumerate(seats)])
             for i,j in enumerate(seats):f[i][j]=values[i]
         d=tac[0]-tac[1]
         p=min(.6,.4+.005*abs(d))
-        u=W.roll('双方指挥战术',lambda r:r.random(),lambda v:'无影响' if v>=p else pair[0 if v<p*min(.9,max(.1,.5+.01*d)) else 1]['name']+' 占优',dual=True)
+        u=W.roll('双方指挥战术',lambda r:r.random(),lambda v:'无影响' if v>=p else pair[0 if v<p*min(.9,max(.1,.5+.01*d)) else 1]['name']+' 占优',dual=False,segments=[(pair[0]['name']+' 占优',p*min(.9,max(.1,.5+.01*d))),(pair[1]['name']+' 占优',p*(1-min(.9,max(.1,.5+.01*d)))),('无影响',1-p)])
         adv=None
         c['expected_igl']+=p
         if u<p:
@@ -50,7 +80,7 @@ class Series:
                 strength.append(power*(1+min(.08,tac[i]/1000) if i==adv else 1))
             return strength[0]**2/sum(a*a for a in strength)
         prob1=prob(0)
-        a=W.roll('上半场',lambda r:sum(r.random()<prob1 for _ in range(mr)),lambda n:f'{n}:{mr-n}')
+        a=W.roll('上半场',lambda r:sum(r.random()<prob1 for _ in range(mr)),lambda n:f'{n}:{mr-n}',segments=[(f'{k}:{mr-k}',comb(mr,k)*prob1**k*(1-prob1)**(mr-k)) for k in range(mr+1)])
         b=mr-a
         half=(a,b)
         loss=0
@@ -71,7 +101,7 @@ class Series:
                     if r.random()<p2:left+=1
                     else:right+=1
                 return left,right
-            a,b=W.roll(f'加时 {ot}' if ot else '下半场',half_score,lambda t:f'{t[0]}:{t[1]}')
+            a,b=W.roll(f'加时 {ot}' if ot else '下半场',half_score,lambda t:f'{t[0]}:{t[1]}',segments=score_weights(a,b,goal,p2))
             if max(a,b)==goal:break
             ot+=1
             goal+=3
@@ -102,8 +132,10 @@ class Series:
             history.append(g)
             a,b=g['score']
             wins[int(a<b)]+=1
+            if hasattr(W,'news'):W.news('地图结果',name,f'{a}:{b}',f'系列赛 {wins[0]}:{wins[1]}')
             if max(wins)==need:break
         assert max(wins)==need and sum(wins)==len(history)
+        if hasattr(W,'news'):W.news('决赛结果',e,pair[0]['name'],*wins,pair[1]['name'],'冠军' if wins[0]==need else '亚军')
         W.show('最终比分',*wins,'冠军' if wins[0]==need else '亚军')
         win=int(wins[0]==need)
         self.c['series']+=1

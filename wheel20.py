@@ -17,10 +17,10 @@ def init(path):
         if not nick.isprintable():raise SystemExit('昵称含控制字符')
         m=''
         while m not in ('1','2','3'):m=input('1 人生   2 无限   3 创造 › ').strip()
-        root=Path(__file__).resolve().parent/'careers'
+        root=Path(os.getenv('CS_SAVE_ROOT') or Path(__file__).resolve().parent/'careers')
         root.mkdir(exist_ok=True)
         file=Path(mkdtemp(dir=root,prefix='live20_'))/'live.json'
-        state=dict(id=nick,mode=int(m),history=[],pending=None,version=209)
+        state=dict(id=nick,mode=int(m),history=[],pending=None,version=214)
     # Fork unfinished V20.3 debut attempts only. Leave the source save intact.
     if state.get('version')==203:
         rows=state['history']
@@ -42,6 +42,24 @@ def save():
     tmp.replace(file)
 from contextlib import contextmanager
 _batch_rng=None
+def v214():return state.get('version',20)>=214
+
+def v212():
+    return state.get("version",20)>=212
+
+def v211():
+    return state.get('version',20)>=211
+
+def grade(n):
+    return 'SABCDE'[max(0,min(5,9-int(n)//100))]
+
+def ranges(display,cuts):
+    pts=sorted({0.,1.,*(v for v in cuts if 0<v<1)})
+    return [(str(display((a+b)/2)),b-a) for a,b in zip(pts,pts[1:])]
+
+def grades(weights):
+    return [(g,w) for g,w in zip('SABCDE',weights) if w>0]
+
 def v209():
     return state.get("version",20)>=209
 
@@ -70,6 +88,7 @@ def batch(label):
         fast=previous
 
 def show(*args):
+    if v211() and (any('%' in str(v) for v in args[1:]) or str(args[0]).startswith(('出道年龄分布','基础 '))):return
     if not fast and cursor>=len(history):print(*args)
 def command(prompt):
     global fast
@@ -83,7 +102,7 @@ def command(prompt):
         if k=='q':raise SystemExit
         if k=='h':
             for i,t in enumerate(history,1):
-                if v207() and t['label']=='队友缺失评分补全':continue
+                if (v207() and t['label']=='队友缺失评分补全') or (v211() and t['result']=='已结算'):continue
                 print(i,t['label'],t['result'])
             if mode==3:print('输入 b 编号 回到该项，例如 b 5')
         elif k.startswith('b') and mode==3:
@@ -107,10 +126,11 @@ def command(prompt):
             print('回到第',target,'项',flush=True)
             os.execv(sys.executable,[sys.executable,str(Path(__file__).with_name('play_v20.py')),'--resume',str(file)])
         else:return k
-def roll(label,fn,display=str,preview=None,dual=False):
+def roll(label,fn,display=str,preview=None,dual=False,segments=None,duo=None):
     global cursor
     if _batch_rng is not None:return fn(_batch_rng)
     label=str(label)
+    if v214():label=label.replace('普通赛 ·','普通赛事 ·')
     if cursor<len(history):
         t=history[cursor]
         v=fn(random.Random(t['seed']))
@@ -153,11 +173,11 @@ def choose(label,items,weights=None,display=str):
     items=list(items)
     w=list(weights) if weights is not None else [1]*len(items)
     valid=[a for a,b in zip(items,w,strict=True) if b>0]
-    if len(valid)==1:
+    if len(valid)==1 and not (v214() and label.endswith(' 禁图')) and not (v212() and label in ('补员','补员档位','调整席位','转会地区','转会目的队','首队','战队地区')):
         show(label,'·',display(valid[0]))
         return valid[0]
     return roll(label,lambda r:r.choices(items,w)[0],display,lambda j:display(valid[j%len(valid)]))
 def test(label,p,yes='命中',no='未中'):
-    return choose(f'{label}  {p:.2%}',[True,False],[p,1-p],lambda b:yes if b else no)
-def number(label,display):
-    return roll(label,lambda r:r.random(),display)
+    return choose(label if v211() else f'{label}  {p:.2%}',[True,False],[p,1-p],lambda b:yes if b else no)
+def number(label,display,cuts=()):
+    return roll(label,lambda r:r.random(),display,segments=ranges(display,cuts) if cuts and v211() else None)

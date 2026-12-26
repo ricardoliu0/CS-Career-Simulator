@@ -42,7 +42,7 @@ class Awards:
         pe=(1-pm)*min(.95,max(0,ev/100))
         assert 0<=pm<=pm+pe<=1 and (place==4 or pm<=.2)
         W.show(e,'个人荣誉',f'MVP {pm:.2%} · EVP {pe:.2%} · 无奖 {1-pm-pe:.2%}')
-        u=W.number(e+' 荣誉',lambda v:'MVP' if v<pm else 'EVP' if v<pm+pe else '无奖') if pm+pe else 0
+        u=W.number(e+' 荣誉',lambda v:'MVP' if v<pm else 'EVP' if v<pm+pe else '无奖',(pm,pm+pe)) if pm+pe else 0
         award='MVP' if u<pm else 'EVP' if u<pm+pe else 'none'
         for k in (0,place):
             c=self.rows[k]

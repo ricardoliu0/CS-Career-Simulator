@@ -158,7 +158,7 @@ class Major:
             elif not sum(p):stage=0
             else:
                 stats['抽签']+=1
-                draw=u=W.number(e+' 资格',lambda v:next(('S'+str(i) for i in (1,2,3) if v<sum(p[:i])),'未入选'))
+                draw=u=W.number(e+' 资格',lambda v:next(('S'+str(i) for i in (1,2,3) if v<sum(p[:i])),'未入选'),tuple(sum(p[:i]) for i in (1,2,3)))
                 stage=next((i for i in (1,2,3) if u<sum(p[:i])),0)
             stats[stage]+=1
             ranked=world is not None and world<=100
