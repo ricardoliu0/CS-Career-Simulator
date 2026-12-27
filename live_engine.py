@@ -38,8 +38,9 @@ def openings(n):
         i=rng.choices(range(6),cum_weights=(10,95,395,785,985,1000))[0]
         return 400+100*i+rng.randrange(51 if i==5 else 100)
     for _ in range(n):
-        c=W.choose('大洲',continents,continents.values())
-        country=W.choose('国籍',*zip(*countries[c]))
+        custom=W.state.get('custom',{})
+        c=next((k for k,items in countries.items() if custom.get('国籍') in dict(items)),None) or W.choose('大洲',continents,continents.values())
+        country=custom.get('国籍') or W.choose('国籍',*zip(*countries[c]))
         attempts=0
         checks=0
         while True:
@@ -47,10 +48,15 @@ def openings(n):
             def born(r):
                 b=r.choices(range(3),(25,55,20))[0]
                 return r.randint(*((1997,1999),(2000,2005),(2006,2010))[b])
-            birth=W.choose('出生年份',range(1997,2011),[25/3]*3+[55/6]*6+[20/5]*5) if W.v211() else W.roll('出生年份',born)
+            age_lock=int(custom.get('出道年龄',0))
+            if '出生年份' in custom:birth=int(custom['出生年份'])
+            elif age_lock:
+                years=[b for b in range(1997,2011) if 2016<=b+age_lock<=2025]
+                birth=W.choose('出生年份',years,[25/3 if b<2000 else 55/6 if b<2006 else 4 for b in years])
+            else:birth=W.choose('出生年份',range(1997,2011),[25/3]*3+[55/6]*6+[20/5]*5) if W.v211() else W.roll('出生年份',born)
             weights=(2,9,24,34,24,7)
             if W.state['version']>=204:
-                ages=[(a,w) for a,w in enumerate(weights,14) if 2016<=birth+a<=2025]
+                ages=[(a,w) for a,w in enumerate(weights,14) if 2016<=birth+a<=2025 and (not age_lock or a==age_lock)]
                 if not ages:
                     W.show('没有可用出道年份，重新抽取出生年份')
                     continue
@@ -81,9 +87,14 @@ def openings(n):
                 continue
             break
         while True:
-            a,d,h,s=[W.roll(attr,skill,W.grade if W.v211() else lambda v:v/10,segments=W.grades([15,200,390,300,85,10])) for attr in W.ATTR[:4]]
+            max_skill=min(950,999-100*'SABCD'.index(custom.get('天赋','S')))
+            def draw_skill(r):
+                while True:
+                    value=skill(r)
+                    if value<=max_skill:return value
+            a,d,h,s=[int(custom['初始综合'])*10]*4 if '初始综合' in custom else [W.roll(attr,draw_skill,W.grade if W.v211() else lambda v:v/10,segments=W.grades([0 if i< 'SABCD'.index(custom.get('天赋','S')) else w for i,w in enumerate([15,200,390,300,85,10])])) for attr in W.ATTR[:4]]
             gap=s//100-a//100
-            if gap>=0 and W.test('主狙判定',(20,35,50,65)[min(3,gap)]/100,'主狙','步枪'):
+            if custom.get('位置')=='主狙' or ('位置' not in custom and gap>=0 and W.test('主狙判定',(20,35,50,65)[min(3,gap)]/100,'主狙','步枪')):
                 t=ct='主狙'
                 start=(20*a+5*d+15*h+60*s+50)//100
             else:
@@ -108,7 +119,7 @@ def openings(n):
                 for g in range(4,11):
                     overlap=max(0,min(hi,100*g+99.5)-max(lo,100*g-.5))
                     if overlap:mass[W.grade(g*100)]+=q*overlap/(hi-lo)
-            cap=W.roll('天赋',talent,W.grade,segments=W.grades([mass[g] for g in 'SABCDE']))
+            cap=max(start,950-100*'SABCD'.index(custom['天赋'])) if '天赋' in custom else W.roll('天赋',talent,W.grade,segments=W.grades([mass[g] for g in 'SABCDE']))
         else:cap=W.roll('天赋上限',talent,lambda v:v/10)
         assert 500<=start<=cap<=1000 and 14<=year-birth<=19
         yield year,age,country,t,start,cap,attempts,checks,ct,[a,d,h,s]
@@ -250,6 +261,8 @@ def record(aw,ig,s,lead,sniper,start,raw,names):
 summary=defaultdict(Counter)
 SOCIAL=(.02,.15,.55,.85,.97)
 def social_roll(label):
+    g=W.state.get('custom',{}).get(label)
+    if g:return (.01,.08,.35,.7,.91,.99)['SABCDE'.index(g)]
     if not W.v220():return W.number(label,lambda u:'B' if u<.55 else 'C',(.55,))
     return W.number(label,lambda u:'SABCDE'[bisect_right(SOCIAL,u)],SOCIAL)
 
@@ -264,7 +277,9 @@ def complete_attrs(x,tac,coop,v):
                 g=r.choices(range(9,3,-1),weights0)[0] if weights0 else grade if ix==5 else 7 if (coop if ix==9 else v)<.55 else 6
                 if W.v220() and ix in (9,10):g=9-bisect_right(SOCIAL,coop if ix==9 else v)
                 return g*100+r.randrange(51 if g==9 else 100)
-            if W.v211() and weights0 is None:
+            g=W.state.get('custom',{}).get(W.ATTR[ix])
+            if g:x[ix]=950-100*'SABCDE'.index(g)
+            elif W.v211() and weights0 is None:
                 with W.batch('档内数值'):x[ix]=W.roll(W.ATTR[ix],attr)
             elif W.v211():x[ix]=W.roll(W.ATTR[ix],attr,W.grade,segments=W.grades(weights0))
             else:x[ix]=W.roll(W.ATTR[ix],attr,lambda n:n/10)
@@ -292,12 +307,13 @@ def debut(n,inputs):
     seq=0
     total=checks=first=crit=0
     for y,age,country,pos,start,cap,attempts,trials,ct,skills in openings(n):
+        custom=W.state.get('custom',{})
         total+=attempts
         checks+=trials
         first+=attempts==1
         with (W.batch('隐藏特性') if W.v211() else nullcontext()):
             early=W.test('早熟',(0,5,10,20,35,50)[bisect_left((899,929,949,969,989),cap)]/100)
-            if early and start<750 and cap>=970 and W.test('首年暴击',.5):
+            if '初始综合' not in W.state.get('custom',{}) and early and start<750 and cap>=970 and W.test('首年暴击',.5):
                 rate=W.roll('暴击比例',lambda r:r.randint(40,60),lambda v:f'{v}%')
                 crit+=1
                 start+=min(880-start,((cap-start)*rate+50)//100)
@@ -311,10 +327,10 @@ def debut(n,inputs):
             v=W.number('沟通',lambda u:('良好' if u<.55 else '一般')+' · 语言档 '+str(pick(range(4),COMM[eng],u)))
         if W.v212():
             bounds=(.005,.04,.14,.35,.74)
-            tac=W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
+            tac=(.002,.02,.09,.25,.5,.9)['SABCDE'.index(custom['战术'])] if '战术' in custom else W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
             coop=social_roll('团队协作')
             complete_attrs(skills,tac,coop,v)
-            if W.v220():W.loyalty=W.choose('忠诚','SABCDE',[5,15,30,30,15,5])
+            if W.v220():W.loyalty=custom.get('忠诚') or W.choose('忠诚','SABCDE',[5,15,30,30,15,5])
         comm=pick(range(4),COMM[eng],v)
         band=bisect_right([3250,3750,4250],3*start+2*cap)
         home=ISO[country]
@@ -323,20 +339,26 @@ def debut(n,inputs):
             p=(60 if num==1 else 35 if num<=3 else 15)+(8,0,-12,-22)[comm]
             p+=(-8 if age<17 else 5 if age>=18 else 0)-5*strong
             p-=10 if y==2016 else 5 if y<=2020 else 0
-            intl=not num or (bool(foreign) and W.test('签约方向',max(5,min(90,p))/100,'非本国战队' if W.v211() else '海外','本国战队' if W.v211() else '本土'))
-            if intl:
-                a=W.choose('目的大洲',foreign,[continents[k] for k in foreign])
-                nations=foreign[a]
-                pool=nations[W.choose('战队地区',nations,display=nation if W.v212() else str)]
-            else: pool=local
+            if '首队' in custom:
+                tid=custom['首队']
+                nation_id,tier=next((k,t) for key,k,a,t,_ in data[limit][y] if key==tid)
+                intl=nation_id!=home
+                pool={tier:[tid]}
+            else:
+                intl=not num or (bool(foreign) and W.test('签约方向',max(5,min(90,p))/100,'非本国战队' if W.v211() else '海外','本国战队' if W.v211() else '本土'))
+                if intl:
+                    a=W.choose('目的大洲',foreign,[continents[k] for k in foreign])
+                    nations=foreign[a]
+                    pool=nations[W.choose('战队地区',nations,display=nation if W.v212() else str)]
+                else: pool=local
             slots=sorted(pool)
             weights=[WEIGHT[band][i]*(1.5 if not intl and i<2 else 1) for i in slots]
             if W.v211():
                 choices_by_team=[(i,k,w/len(pool[i])) for i,w in zip(slots,weights) for k in pool[i]]
-                tier,tid,_=W.choose('首队',choices_by_team,[t[2] for t in choices_by_team],lambda t:team_name(y,t[1]))
+                if '首队' not in custom:tier,tid,_=W.choose('首队',choices_by_team,[t[2] for t in choices_by_team],lambda t:team_name(y,t[1]))
                 if not W.v212():
                     bounds=(.005,.04,.14,.35,.74)
-                    tac=W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
+                    tac=(.002,.02,.09,.25,.5,.9)['SABCDE'.index(custom['战术'])] if '战术' in custom else W.number('战术',lambda v:'SABCDE'[bisect_left(bounds,v)],bounds)
                     coop=social_roll('团队协作')
             else:
                 tier=W.choose('首队档位',slots,weights,lambda v:['TOP10','TOP20','TOP50','榜外或其他'][v])
@@ -345,7 +367,7 @@ def debut(n,inputs):
                 tac=W.number('战术档',lambda v:'SABCDE'[bisect_left((.005,.04,.14,.35,.74),v)])
                 coop=W.number('团队协作档',lambda v:'B' if v<.55 else 'C')
             chance=.4 if tac<.005 else .22 if tac<.04 else .08 if tac<.14 else 0
-            lead=coop<.55 and (v<.55 if not intl else comm==0) and W.test('兼任指挥',chance)
+            lead=custom['兼任指挥']=='是' if '兼任指挥' in custom else coop<.55 and (v<.55 if not intl else comm==0) and W.test('兼任指挥',chance)
             sniper=pos=='主狙'
             aw,ig,s=rosters[y,tid]
             counts[tier]+=1

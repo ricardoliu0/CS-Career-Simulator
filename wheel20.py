@@ -20,7 +20,7 @@ def init(path):
         root=Path(os.getenv('CS_SAVE_ROOT') or Path(__file__).resolve().parent/'careers')
         root.mkdir(exist_ok=True)
         file=Path(mkdtemp(dir=root,prefix='live20_'))/'live.json'
-        state=dict(id=nick,mode=int(m),history=[],pending=None,version=222)
+        state=dict(id=nick,mode=int(m),history=[],pending=None,version=223,custom=globals().get("new_custom",{}))
     # Fork unfinished V20.3 debut attempts only. Leave the source save intact.
     if state.get('version')==203:
         rows=state['history']

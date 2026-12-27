@@ -4,7 +4,9 @@ import json, os, secrets, tempfile, subprocess, sys, threading, time, re, hmac, 
 ROOT=Path(__file__).resolve().parent
 KEY=os.environ['SAVE_SECRET'].encode()
 if len(KEY)<32: raise RuntimeError('SAVE_SECRET too short')
-HTML=(ROOT/'cloud215.html').read_bytes()
+import custom223
+menu=json.dumps([custom223.fields,custom223.teams],ensure_ascii=False).replace('<',r'\u003c')
+HTML=(ROOT/'cloud215.html').read_text(encoding='utf8').replace('/*MENU223*/null',menu).replace('/*TOOLS223*/',(ROOT/'tools223.js').read_text(encoding='utf8')).encode()
 games={}
 lock=threading.Lock()
 def sign(blob):
@@ -48,7 +50,7 @@ class Game:
                 raw=unpack(d['save'])
                 path.parent.mkdir()
                 path.write_bytes(raw)
-            cmd=dict(nick=nick,mode=mode,resume=str(path))
+            cmd=dict(custom={} if path else custom223.validate(d.get('custom',{})),nick=nick,mode=mode,resume=str(path))
             env=dict(os.environ,CS_SAVE_ROOT=str(self.root),PYTHONHASHSEED='0')
             env.pop('SAVE_SECRET',None)
             self.proc=subprocess.Popen([sys.executable,'-u','web_v21.py','--worker'],cwd=ROOT,env=env,

@@ -1,0 +1,487 @@
+const [fields223,teams223]=menu223, controls=new Map();
+function selection(){
+ return Object.fromEntries([...controls].filter(([,el])=>el.value).map(([k,el])=>[k,el.value]))
+}
+function fill223(k,entries){
+ const el=controls.get(k),old=el.value;
+ el.replaceChildren(new Option('随机',''));
+ for(const [v,name] of entries)el.add(new Option(name,v));
+ if(entries.some(([v])=>v===old))el.value=old;
+}
+for(const [key,values] of Object.entries({...fields223,首队:[]})){
+ const label=document.createElement('label'),el=document.createElement('select');
+ controls.set(key,el);el.name=key;label.append(key,el);$('fields').append(label);
+ fill223(key,values.map(x=>[x,x]))
+}
+function filter223(){
+ const birth=+controls.get('出生年份').value,skill=+controls.get('初始综合').value;
+ fill223('出道年龄',fields223.出道年龄.filter(a=>!birth||(birth+ +a>=2016&&birth+ +a<=2025)).map(x=>[x,x]));
+ fill223('天赋',fields223.天赋.filter((g,i)=>skill<100-10*i).map(x=>[x,x]));
+ const year=birth+ +controls.get('出道年龄').value;
+ fill223('首队',Object.entries(teams223[year]||{}).sort((a,b)=>a[1].localeCompare(b[1])));
+ controls.get('首队').disabled=!teams223[year];
+ const count=Object.keys(selection()).length;
+ txt('settitle','自定义开局'+(count?' · '+count:''))
+}
+$('fields').onchange=filter223;
+$('reset223').onclick=()=>{controls.forEach(el=>el.value='');filter223()};
+filter223();
+function updatePreset(s){
+ const c=s.custom||{},year=+c.出生年份+ +c.出道年龄;
+ show('preset',!!Object.keys(c).length);
+ $('preset').lastElementChild.textContent=Object.entries(c).map(([k,v])=>k+' '+(k==='首队'?teams223[year]?.[v]||v:v)).join(' · ')
+}
+
+// Only hold the current recording in this tab. No media goes through /api.
+const preview=$('preview223'),video=preview.querySelector('video');
+let recorder,stream,clip,url223,timer223,elapsed,start223,requesting=false;
+function tick223(){
+ const seconds=Math.floor((elapsed+(recorder?.state==='recording'?performance.now()-start223:0))/1000);
+ txt('clock223','● '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'))
+}
+function clean223(){
+ clearInterval(timer223);stream?.getTracks().forEach(t=>t.stop());stream=null;
+ show('recordbar',false);show('record',!clip);show('reopen',!!clip)
+}
+function open223(){if(!preview.open)preview.showModal()}
+$('record').onclick=async()=>{
+ if(requesting||clip)return;
+ txt('recmsg','');
+ if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder)return txt('recmsg','此浏览器不支持录屏，请使用桌面 Chrome 或 Edge。');
+ requesting=true;$('record').disabled=true;
+ try{
+  stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,preferCurrentTab:true});
+  const parts=[];
+  const mime=['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));
+  recorder=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:3000000});
+  recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  recorder.onerror=()=>txt('recmsg','录制中断');
+  recorder.onstop=()=>{
+   if(parts.length){
+    clip=new Blob(parts,{type:parts[0].type||recorder.mimeType});parts.length=0;
+    url223=URL.createObjectURL(clip);video.src=url223;txt('savemsg','');open223()
+   }else txt('recmsg','没有可保存的录像');
+   clean223();recorder=null
+  };
+  stream.getVideoTracks()[0].onended=stopRecording;
+  recorder.start(1000);elapsed=0;start223=performance.now();tick223();timer223=setInterval(tick223,500);
+  show('record',false);show('recordbar',true);txt('pause223','暂停')
+ }catch(e){clean223();recorder=null;txt('recmsg',e.name==='NotAllowedError'?'已取消或未授权录屏':'无法录屏 '+e.name)}
+ finally{requesting=false;$('record').disabled=false}
+};
+function stopRecording(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
+$('stop223').onclick=stopRecording;
+$('pause223').onclick=()=>{
+ if(recorder?.state==='recording'){elapsed+=performance.now()-start223;recorder.pause();txt('pause223','继续')}
+ else if(recorder?.state==='paused'){start223=performance.now();recorder.resume();txt('pause223','暂停')}
+};
+$('reopen').onclick=open223;
+$('close223').onclick=()=>preview.close();
+preview.onclose=()=>video.pause();
+$('discard223').onclick=()=>{
+ if(!confirm(tr('删除当前录像？')))return;
+ preview.close();video.removeAttribute('src');video.load();URL.revokeObjectURL(url223);clip=null;clean223()
+};
+function downloadClip(name){
+ const a=document.createElement('a');a.href=url223;a.download=name;a.click()
+}
+$('download223').onclick=async()=>{
+ const ext=clip.type.includes('mp4')?'mp4':'webm',name='CS-Career-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.'+ext;
+ if(!window.showSaveFilePicker)return downloadClip(name);
+ try{
+  const handle=await showSaveFilePicker({suggestedName:name,types:[{description:'Video',accept:{['video/'+ext]:['.'+ext]}}]});
+  const file=await handle.createWritable();await file.write(clip);await file.close();txt('savemsg','已保存')
+ }catch(e){if(e.name!=='AbortError')downloadClip(name)}
+};
+window.addEventListener('beforeunload',e=>{if(recorder||clip){e.preventDefault();e.returnValue=true}});
+const traditional={"与": "與", "业": "業", "东": "東", "两": "兩", "个": "個", "临": "臨", "为": "為", "举": "舉", "义": "義", "乌": "烏", "乔": "喬", "买": "買", "于": "於", "亚": "亞", "仅": "僅", "从": "從", "众": "眾", "优": "優", "会": "會", "传": "傳", "伦": "倫", "伪": "偽", "体": "體", "储": "儲", "兰": "蘭", "关": "關", "兹": "茲", "内": "內", "冈": "岡", "军": "軍", "决": "決", "况": "況", "几": "幾", "凭": "憑", "凯": "凱", "击": "擊", "则": "則", "刚": "剛", "创": "創", "删": "刪", "别": "別", "办": "辦", "动": "動", "劳": "勞", "匀": "勻", "区": "區", "协": "協", "单": "單", "占": "佔", "卢": "盧", "历": "歷", "参": "參", "双": "雙", "发": "發", "变": "變", "叙": "敘", "号": "號", "后": "後", "启": "啓", "员": "員", "响": "響", "团": "團", "围": "圍", "国": "國", "图": "圖", "圣": "聖", "场": "場", "处": "處", "复": "復", "夺": "奪", "奖": "獎", "奥": "奧", "宁": "寧", "实": "實", "宾": "賓", "对": "對", "寻": "尋", "将": "將", "尔": "爾", "届": "屆", "属": "屬", "屿": "嶼", "岁": "歲", "岛": "島", "干": "乾", "并": "並", "库": "庫", "应": "應", "开": "開", "异": "異", "强": "強", "归": "歸", "当": "當", "录": "錄", "征": "徵", "径": "徑", "态": "態", "总": "總", "戏": "戲", "战": "戰", "扬": "揚", "护": "護", "拟": "擬", "择": "擇", "挝": "撾", "挥": "揮", "损": "損", "换": "換", "据": "據", "数": "數", "断": "斷", "无": "無", "旧": "舊", "时": "時", "昵": "暱", "显": "顯", "晋": "晉", "暂": "暫", "术": "術", "机": "機", "杀": "殺", "权": "權", "条": "條", "来": "來", "极": "極", "枪": "槍", "标": "標", "档": "檔", "检": "檢", "欧": "歐", "汤": "湯", "沟": "溝", "没": "沒", "泽": "澤", "济": "濟", "浏": "瀏", "湾": "灣", "满": "滿", "热": "熱", "爱": "愛", "独": "獨", "现": "現", "盘": "盤", "础": "礎", "确": "確", "离": "離", "种": "種", "积": "積", "称": "稱", "稳": "穩", "签": "簽", "简": "簡", "类": "類", "约": "約", "级": "級", "纪": "紀", "纳": "納", "纽": "紐", "线": "線", "组": "組", "细": "細", "终": "終", "绍": "紹", "经": "經", "结": "結", "绝": "絕", "统": "統", "继": "繼", "绩": "績", "续": "續", "维": "維", "综": "綜", "缅": "緬", "编": "編", "网": "網", "罗": "羅", "职": "職", "联": "聯", "胜": "勝", "脱": "脫", "腊": "臘", "苏": "蘇", "范": "範", "荐": "薦", "荣": "榮", "莱": "萊", "获": "獲", "萨": "薩", "补": "補", "观": "觀", "规": "規", "览": "覽", "触": "觸", "誉": "譽", "计": "計", "认": "認", "训": "訓", "记": "記", "设": "設", "评": "評", "识": "識", "试": "試", "诚": "誠", "诞": "誕", "该": "該", "详": "詳", "语": "語", "请": "請", "诺": "諾", "读": "讀", "谁": "誰", "调": "調", "谋": "謀", "贝": "貝", "责": "責", "败": "敗", "贫": "貧", "资": "資", "赋": "賦", "赚": "賺", "赛": "賽", "赞": "贊", "跻": "躋", "车": "車", "转": "轉", "轮": "輪", "载": "載", "较": "較", "输": "輸", "边": "邊", "达": "達", "过": "過", "还": "還", "这": "這", "进": "進", "远": "遠", "连": "連", "适": "適", "选": "選", "释": "釋", "钟": "鐘", "钱": "錢", "锁": "鎖", "长": "長", "门": "門", "闭": "閉", "问": "問", "闯": "闖", "间": "間", "队": "隊", "阵": "陣", "阶": "階", "际": "際", "随": "隨", "隐": "隱", "韦": "韋", "韩": "韓", "页": "頁", "项": "項", "顺": "順", "顿": "頓", "预": "預", "领": "領", "颜": "顏", "额": "額", "马": "馬", "骤": "驟", "鲁": "魯", "鲜": "鮮", "麦": "麥", "齐": "齊", "龄": "齡"};
+const regions={"俄罗斯": "RU", "丹麦": "DK", "波兰": "PL", "瑞典": "SE", "乌克兰": "UA", "芬兰": "FI", "法国": "FR", "德国": "DE", "保加利亚": "BG", "葡萄牙": "PT", "罗马尼亚": "RO", "白俄罗斯": "BY", "捷克": "CZ", "英国": "GB", "挪威": "NO", "塞尔维亚": "RS", "西班牙": "ES", "斯洛伐克": "SK", "匈牙利": "HU", "科索沃": "XK", "拉脱维亚": "LV", "比利时": "BE", "立陶宛": "LT", "爱沙尼亚": "EE", "北马其顿": "MK", "波黑": "BA", "荷兰": "NL", "瑞士": "CH", "克罗地亚": "HR", "爱尔兰": "IE", "黑山": "ME", "奥地利": "AT", "希腊": "GR", "卢森堡": "LU", "巴西": "BR", "阿根廷": "AR", "乌拉圭": "UY", "智利": "CL", "哥伦比亚": "CO", "秘鲁": "PE", "美国": "US", "加拿大": "CA", "墨西哥": "MX", "危地马拉": "GT", "中国": "CN", "哈萨克斯坦": "KZ", "蒙古": "MN", "土耳其": "TR", "泰国": "TH", "以色列": "IL", "韩国": "KR", "新加坡": "SG", "印度尼西亚": "ID", "马来西亚": "MY", "乌兹别克斯坦": "UZ", "菲律宾": "PH", "越南": "VN", "阿塞拜疆": "AZ", "中国香港": "HK", "约旦": "JO", "黎巴嫩": "LB", "格鲁吉亚": "GE", "伊拉克": "IQ", "吉尔吉斯斯坦": "KG", "巴基斯坦": "PK", "巴勒斯坦": "PS", "中国台湾": "TW", "塔吉克斯坦": "TJ", "澳大利亚": "AU", "新西兰": "NZ", "南非": "ZA"};
+const english=Object.fromEntries(`普通 Regular
+跟随对象 Follow player
+同分队内顺位 Tiebreak rank
+签约球队归属 Team region
+凭借赛季表现跻身年度前二十。 Earned a place in the annual Top 20.
+已捧起 Major 奖杯。 Won a Major trophy.
+曾闯入 Major 决赛，距离捧杯只差一场胜利。 Reached a Major final and finished one win short of the trophy.
+留下了冠军纪录，还没有进入年度前二十。 Won a title but has yet to reach the annual Top 20.
+观察期内尚未夺冠。 No titles during the simulated career.
+未进入 Outside
+范围 range
+之前 before
+之外 outside
+已结算 Finished
+其他标签页已更新进度，请确认后再返回首页。 Another tab updated this game. Check your progress before leaving.
+上一操作处理中，请稍后刷新。 Previous action in progress. Refresh shortly.
+职业生涯 Career
+当前属性 Current attributes
+关闭 Close
+职业选手生涯 Pro player career
+属性 Stats
+返回首页 Home
+录屏 Record
+暂停 Pause
+停止 Stop
+预览录像 Preview recording
+另存为 Save as
+删除录像 Delete recording
+删除当前录像？ Delete this recording?
+已保存 Saved
+此浏览器不支持录屏，请使用桌面 Chrome 或 Edge。 Recording unavailable. Try Chrome or Edge on desktop.
+录制中断 Recording interrupted
+没有可保存的录像 No recording available
+已取消或未授权录屏 Recording cancelled or access denied
+无法录屏 Recording unavailable
+自定义开局 Customize player
+对位 Matchup
+转动 Spin
+重抽 Reroll
+回退 Undo
+到结尾 Simulate
+选手建档 Player setup
+建档 Setup
+征战 Play
+开启职业生涯 New career
+选手 Player
+游戏模式 Game mode
+人生 Classic
+接受每一次抽取结果 Keep each roll
+无限 Unlimited
+可以重抽当前结果 Reroll any result
+创造 Creative
+可以重抽，回到指定步骤 Reroll or rewind
+未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。初始综合会统一四项基础能力。 Leave fields random to spin. Choose birth year and debut age to unlock the first team. Setting overall gives all four base skills the same rating.
+全部随机 Reset to random
+开始生涯 Start career
+同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。 Tabs share a game. After 3 idle minutes, resume from a local save. Keep site data and download your final report.
+继续未完成的生涯 Resume a career
+继续 Continue
+转盘选项 Wheel options
+动态 News
+抽取记录 History
+本地自动保存 Local autosave
+转会目的队 New team
+夺冠赛事 Events won
+回到第 Rewind to step
+项？该项及后续结果将被清除。 ? This step and all later results will be deleted.
+确认选手资料后，这里会显示生涯动态。 Career news will appear after player setup.
+查看详情 Details
+回到此项 Rewind here
+暂无已确认记录 No confirmed rolls
+普通赛事 Non-Major
+模式 mode
+队友离队名单 Departing teammates
+一次抽出所有离队队友，每个选项是一种组合。 Each option represents a group of departing teammates.
+生涯档案 Career report
+下载生涯档案 Download career report
+确认结算 Finish career
+旧档 Legacy
+待抽取 Ready
+自动存档 Autosave
+人离队 leaving
+已抽取 Rolled
+成长后 After growth
+提升至 Up to
+下滑后 After decline
+下滑至 Down to
+确认并继续 Confirm & continue
+转动转盘 Spin
+保存失败，请检查浏览器存储空间，请勿关闭网页。 Save failed. Check storage and keep this tab open.
+抽取中 Rolling
+处理中 Loading
+转动中 Spinning
+连接异常，请刷新页面恢复当前进度。 Connection lost. Refresh to resume.
+自动抽取至生涯结尾？ Simulate to the end?
+是 Yes
+否 No
+随机 Random
+初始综合 Starting overall
+出道年龄 Debut age
+兼任指挥 In-game leader
+大洲 Continent
+亚洲 Asia
+欧洲 Europe
+北美洲 North America
+南美洲 South America
+大洋洲 Oceania
+非洲 Africa
+国籍 Nationality
+出生年份 Birth year
+岁确定出道 Guaranteed debut
+岁出道 Debut at this age
+未出道 No debut
+出道 Debut
+位置 Role
+突破 Entry
+自由 Lurker
+补枪 Trader
+大区协防 A rotator
+小区协防 B rotator
+大区主防 A anchor
+小区主防 B anchor
+方位置 -side role
+主狙判定 AWP role
+主狙 AWPer
+步枪 Rifler
+天赋 Potential
+沟通 Communication
+战术 Tactics
+团队协作 Teamwork
+协作 Teamwork
+颜值 Looks
+心态 Mentality
+大赛发挥 Big matches
+职业态度 Professionalism
+忠诚 Loyalty
+瞄准 Aim
+理解 Game sense
+狙击 AWP
+道具 Utility
+签约方向 Signing region
+非本国战队 Foreign team
+本国战队 Domestic team
+目的大洲 Destination
+战队地区 Team region
+首队 First team
+出道原因 Motivation
+热爱游戏 Love of the game
+天赋出众 Natural ability
+赚钱谋生 Earn a living
+追名逐利 Fame and fortune
+家境贫寒 Financial hardship
+朋友引荐 Friend referral
+青训发掘 Academy scout
+参赛数 Entries
+冠军数 Titles
+数量 Count
+年度排名 Annual ranking
+榜外 Unranked
+年终成长 Year-end growth
+命中 Yes
+年终下滑 Year-end decline
+未中 No
+成长属性 Skill growth
+继续成长 Further growth
+常规转会 Regular transfer
+是否转会 Transfer decision
+转会地区 Destination region
+阵容调整 Roster changes
+未入选 Not qualified
+离队 Leaving
+留队 Stay
+补员档位 Replacement tier
+平换 Equal
+补员 Replacement
+大幅补强 Major upgrade
+未获 None
+保留资格 Retain spot
+强队招募 Recruited by a top team
+国际混编 International
+调整人数 Changes
+调整席位 Slot
+名次 Placement
+四强止步 Semifinal exit
+八强止步 Quarterfinal exit
+四强 Semifinals
+荣誉 Awards
+无奖 No award
+无人离队 No departures
+冠军 Champion
+未进淘汰赛 Missed playoffs
+晋级决赛 Reached final
+晋级 Advance
+决赛对手 Final opponent
+先禁图 First ban
+禁图 Map ban
+决胜图选边权 Decider side pick
+双方指挥战术 IGL matchup
+占优 Advantage
+上半场 First half
+下半场 Second half
+无影响 No effect
+稳住 Held firm
+名场面 Highlight
+补强 Upgrade
+八强 Quarterfinals
+失守 Crumbled
+出局 Eliminated
+切换后天赋 potential after switching
+决胜图 Decider
+选边权 Side choice
+战术影响 Tactical impact
+心态判定 Mentality check
+未获奖 No award
+保留 Retain
+未能出道 No debut
+是否退役 Retire this season?
+转指挥 Switch to IGL
+生涯结算 Career summary
+切换 Switch
+不适应 Struggled
+适应 Adapted
+下滑属性 Skill decline
+大幅削弱 Major downgrade
+削弱 Downgrade
+入围 Play-in
+退役与转型 Retirement or role change
+亚军 Runner-up
+选手位置 Player roles
+综合 Overall
+接替选手 Replaced player
+接替 replaces
+赛季 Season
+年出生 Birth year
+年出道 Debut year
+岁 years old
+指挥 IGL
+超精赛事 Super-elite event
+未邀请 No invite
+年度荣誉 Season awards
+年终变化 Year-end changes
+转会窗口 Transfer window
+转会原因 Transfer reason
+主动转会 Voluntary transfer
+队友变动 Roster changes
+无符合跟随条件的队友 No eligible teammate to follow
+初始能力 Starting ability
+首次签约 First signing
+世界 World
+美洲赛区 Americas
+估算 Estimate
+未参赛 Did not attend
+参赛 Entries
+超精 Super-elite
+全球 Global
+线下预选赛 LAN qualifier
+亚太赛区 Asia-Pacific
+欧洲赛区 Europe
+预选赛 Qualifier
+继续效力 Stay
+核心不足落选 Lost core eligibility
+本年未举办 Not held this year
+赛区积分 Regional points
+首禁 First ban
+半场 Half
+终场 Final score
+个人表现 Performance
+个人荣誉 Individual awards
+资格赛 Qualifier
+双狙阵容 Double AWP
+双狙位 Second AWPer
+排名资格 Ranking eligibility
+截至 Through
+年底未退役 Active at year-end
+在队峰值 Peak with team
+在队 Team tenure
+休赛 Inactive
+年度入榜 Annual appearances
+含队友及对手 Including teammates and opponents
+曾拿到 Earned
+加时 Overtime
+美洲 Americas
+亚太 Asia-Pacific
+次登上世界第一 times ranked #1
+额外下滑 Extra decline
+队伍 Team
+地图 Map
+类型 Type
+一打三 1v3
+没有有效排名 No valid ranking
+观察期内尚未夺冠 No titles yet
+被踢 Benched
+被调整出首发后重新签约 Signed after being benched
+留下了冠军纪录 Won a title
+还没有进入年度前二十 No annual Top 20 yet
+缺员转队 Incomplete roster transfer
+原队未能补齐五人阵容 Former team lacked five players
+重新寻找战队 Looking for a new team
+历史事件 Historical event
+继承 Succession
+原队无法补齐阵容 Former team could not fill its roster
+转投新队 Joined a new team
+北美 North America
+南美 South America
+曾闯入 Reached
+距离捧杯只差一场胜利 One win away from the title
+主狙席位 AWP slot
+换谁 Who leaves
+未能签约 Unsigned
+复出 Return
+离队情况 Departures
+本年没有赛事或奖项 No events or awards this year
+休赛后复出 Returned after a break
+跟随转会 Follow teammate
+历史特殊事件 Historical event
+转会档位 Transfer tier
+升档 Move up
+降档 Move down
+同档 Same tier
+决赛 Final
+资格 Qualification
+退役 Retire
+转会 Transfer
+解散 Disbanded
+跟随 Follow
+被动 Forced
+主动 Voluntary
+转型 Role change
+国际化 International roster
+无 None
+第 No.
+图 Map
+方 side
+季 season
+年 year
+次 times
+枚 medals
+轮 round
+其中 including
+请从下方选择存档继续。 Choose a local save below.
+同时在线人数已满，请稍后重试。 All slots occupied. Try again soon.
+未能载入生涯，请保留浏览器存档并联系站长。 Load failed. Keep your save and contact the host.`.split('\n').map(s=>[s.slice(0,s.indexOf(' ')),s.slice(s.indexOf(' ')+1)]));
+const names223=new Intl.DisplayNames(['en'],{type:'region'});
+for(const [name,code] of Object.entries(regions))english[name]=names223.of(code);
+const pattern223=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length).join('|'),'gu');
+let language=localStorage.getItem('cs223-language')||'zh';
+$('language').value=language;
+function tr(v){
+ if(typeof v!=='string'||language==='zh'||!/[一-鿿]/.test(v))return v;
+ if(language==='tw')return v.replace(/[一-鿿]/g,k=>traditional[k]||k);
+ if(english[v])return english[v];
+ v=v.replace(/截至 2026 年底未退役，(\d+) 岁/,'Active at the end of 2026, age $1')
+    .replace(/(\d+) 年退役，(\d+) 岁/,'Retired in $1 at age $2')
+    .replace(/在队 (\d+) 季\s+休赛 /,'Seasons played: $1    Inactive: ')
+    .replace(/在队峰值 (\S+)\s+·\s+(\d+) 年 /,'Peak rating: $1 · $2 · ')
+    .replace(/名场面 (\d+) 次（含队友及对手）/,'Highlights: $1 (including teammates and opponents)')
+    .replace(/曾 (\d+) 次登上世界第一。/,'Ranked #1 worldwide in $1 season(s).')
+    .replace(/曾拿到 (\d+) 枚 Major MVP。/,'Major MVP awards: $1.')
+    .replace(/冠军 (\d+)\s+普通 (\d+)\s+超精 (\d+)\s+Major (\d+)/,'Titles: $1 · Regular: $2 · Super-elite: $3 · Major: $4')
+    .replace(/Major 参赛 (\d+)\s+决赛 (\d+)\s+冠军 (\d+)/,'Major appearances: $1 · Finals: $2 · Wins: $3')
+    .replace(/(\d+) 岁出道/,'Debut at age $1').replace(/第 (\d+) 图/,'Map $1')
+    ;
+
+ return v.replace(pattern223,k=>' '+english[k]+' ').replace(/，/g,', ').replace(/。/g,'.').replace(/（/g,' (').replace(/）/g,')').replace(/ +/g,' ').trim()
+}
+const originals=new WeakMap();
+function translateNode(root){
+ if(root.nodeType===3){
+  if(root.parentElement?.closest('script,style,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
+  const raw=originals.get(root)??root.data;
+  if(!/[一-鿿]/.test(raw))return;
+  originals.set(root,raw);
+  const converted=tr(raw);
+  if(root.data!==converted)root.data=converted;
+ }else if(root.nodeType===1){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())translateNode(walker.currentNode)
+ }
+}
+function localize(){
+ document.documentElement.lang={zh:'zh-CN',tw:'zh-Hant',en:'en'}[language];
+ translateNode(document.body);document.title=tr('CS / 职业生涯')
+}
+$('language').onchange=()=>{
+ language=$('language').value;localStorage.setItem('cs223-language',language);
+ localize();if(!busy&&state.stage)render(state)
+};
+new MutationObserver(events=>{for(const e of events)for(const node of e.addedNodes)translateNode(node)}).observe(document.body,{subtree:true,childList:true});
+localize();

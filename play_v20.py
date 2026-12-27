@@ -14,6 +14,7 @@ def main():
     import live_engine
     d=assemble(*live_engine.generate(),W.state['id'])
     d['rules203']=W.state.get('version',20)>=203
+    if W.state.get('custom'):d['custom']=W.state['custom']
     deck=cards(d)
     if W.cursor!=len(W.history):raise ValueError('存档尚有未读取项目')
     for title,body in (deck if W.fast else deck[-1:]):

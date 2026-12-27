@@ -24,6 +24,7 @@ def worker():
         if not line:raise SystemExit
         return json.loads(line)
     init=read() if sys.argv[-1]=='--worker' else dict(nick='',mode=1,resume=sys.argv[-1])
+    W.new_custom=init.get('custom',{})
     answers=iter([init['nick'],str(init['mode'])])
     sys.argv=['play_v20.py']
     if init['resume']:sys.argv+=['--resume',init['resume']]
@@ -70,8 +71,12 @@ def worker():
         attrs=getattr(W,'profile',None)
         if not attrs:
             known={key:val for _,key,val in hist if key in W.ATTR+['天赋','忠诚']}
+            preset=W.state.get('custom',{})
+            known.update(preset)
+            if '初始综合' in preset:
+                for key in ['综合',*W.ATTR[:4]]:known[key]=W.grade(int(preset['初始综合'])*10)
             attrs={name:known.get(name,'—') for name in ['综合','天赋',*W.ATTR,'忠诚']}
-        send(dict(stage=stage,attrs=attrs,nick=W.state['id'],mode=W.mode,hist=hist,feed=feed[-500:] if stage in ("done","end") else [],news=news.rows[-180:],season=news.season,
+        send(dict(custom=W.state.get('custom',{}),stage=stage,attrs=attrs,nick=W.state['id'],mode=W.mode,hist=hist,feed=feed[-500:] if stage in ("done","end") else [],news=news.rows[-180:],season=news.season,
                   slot=W.file.parent.name,step=len(hist)+1,**kw))
     ready=False
     def page():
@@ -143,7 +148,7 @@ def server():
             if p.resolve()!=ROOT/p:continue
             try:
                 v=json.loads(p.read_text())
-                if v['version'] in (211,212,213,214,220,221,222) and not v.get('archive'):
+                if v['version'] in (211,212,213,214,220,221,222,223) and not v.get('archive'):
                     slots[p.parent.name]=[v['id'],v['mode'],sum(t['result']!='已结算' for t in v['history']),v['version']]
             except (OSError,ValueError,KeyError,TypeError):continue
         return slots
