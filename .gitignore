@@ -231,3 +231,14 @@ __marimo__/
 /careers/
 /cleanup_v209.py
 /finish_v209.py
+
+# CS Career Simulator local files
+/*.zip
+/patch_*.py
+/awards.csv
+/results.csv
+/candidates.csv
+__pycache__/
+*.pyc
+.env
+.env.*
