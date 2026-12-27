@@ -37,7 +37,9 @@ def worker():
                     feed.append(s)
     def snapshot(stage,**kw):
         update()
-        hist=[[i,t['label'],t['result']] for i,t in enumerate(W.history,1) if t['label']!='队友缺失评分补全' and t['result']!='已结算']
+        def visible(text):
+            return '本届未计 MVP' if text=='MVP 待核实，本局不计' else text
+        hist=[[i,t['label'],visible(t['result'])] for i,t in enumerate(W.history,1) if t['label']!='队友缺失评分补全' and t['result']!='已结算']
         def clean_text(v):
             for suffix in (' · 升档',' · 同档',' · 降档'):
                 v=v.removesuffix(suffix)
@@ -51,7 +53,25 @@ def worker():
         if kw.get('label')=='转会目的队':
             kw['options']=[[clean_text(v),w] for v,w in kw.get('options',[])]
             kw['result']=clean_text(kw.get('result',''))
-        send(dict(stage=stage,nick=W.state['id'],mode=W.mode,hist=hist,feed=feed[-500:] if stage in ("done","end") else [],news=news.rows[-180:],season=news.season,
+        def geometry(options):
+            from math import fsum
+            grouped={}
+            for name,w in options:
+                name=visible(str(name))
+                if w>0:grouped[name]=grouped.get(name,0)+w
+            total=fsum(grouped.values())
+            return [[name,360*(w/total)] for name,w in grouped.items()]
+        if stage in ('spin','confirm'):
+            kw['result']=visible(kw.get('result',''))
+            kw['options']=geometry(kw['options'])
+            for wheel in kw['wheels']:wheel['options']=geometry(wheel['options'])
+            if W.v221() and not kw['wheels'] and not kw['options']:
+                raise ValueError('missing sector data: '+kw['label'])
+        attrs=getattr(W,'profile',None)
+        if not attrs:
+            known={key:val for _,key,val in hist if key in W.ATTR+['天赋','忠诚']}
+            attrs={name:known.get(name,'—') for name in ['综合','天赋',*W.ATTR,'忠诚']}
+        send(dict(stage=stage,attrs=attrs,nick=W.state['id'],mode=W.mode,hist=hist,feed=feed[-500:] if stage in ("done","end") else [],news=news.rows[-180:],season=news.season,
                   slot=W.file.parent.name,step=len(hist)+1,**kw))
     ready=False
     def page():
@@ -72,10 +92,6 @@ def worker():
         if stage!='end':
             label=roll.f_locals['label']
             options=roll.f_locals.get('segments') or []
-            parent=roll.f_back
-            if parent.f_code==W.choose.__code__:
-                loc=parent.f_locals
-                options=[[str(loc['display'](v)),float(w)] for v,w in zip(loc['items'],loc['w']) if w>0]
         merged={}
         for text,w in options:
             if w>0:merged[str(text)]=merged.get(str(text),0.)+float(w)
@@ -92,7 +108,10 @@ def worker():
                 for text,w in merged.items():
                     key=outcome(text)
                     marginal[key]=marginal.get(key,0.)+w
-                wheels.append(dict(name=name,options=list(marginal.items()),result=outcome(result) if result else ''))
+                parts=list(marginal.items())
+                if set(marginal)<=set('SABCDE'):
+                    parts=[(g,marginal[g]) for g in 'SABCDE' if g in marginal]
+                wheels.append(dict(name=name,options=parts,result=outcome(result) if result else ''))
         snapshot(stage,label=label,options=list(merged.items()) if not duo else [],wheels=wheels,index=W.cursor+1,
                  result=(W.state.get('pending') or {}).get('result',''))
         cmd=read()
@@ -124,7 +143,7 @@ def server():
             if p.resolve()!=ROOT/p:continue
             try:
                 v=json.loads(p.read_text())
-                if v['version'] in (211,212,213,214) and not v.get('archive'):
+                if v['version'] in (211,212,213,214,220,221,222) and not v.get('archive'):
                     slots[p.parent.name]=[v['id'],v['mode'],sum(t['result']!='已结算' for t in v['history']),v['version']]
             except (OSError,ValueError,KeyError,TypeError):continue
         return slots

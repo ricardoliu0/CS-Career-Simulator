@@ -20,7 +20,7 @@ def init(path):
         root=Path(os.getenv('CS_SAVE_ROOT') or Path(__file__).resolve().parent/'careers')
         root.mkdir(exist_ok=True)
         file=Path(mkdtemp(dir=root,prefix='live20_'))/'live.json'
-        state=dict(id=nick,mode=int(m),history=[],pending=None,version=214)
+        state=dict(id=nick,mode=int(m),history=[],pending=None,version=222)
     # Fork unfinished V20.3 debut attempts only. Leave the source save intact.
     if state.get('version')==203:
         rows=state['history']
@@ -42,6 +42,13 @@ def save():
     tmp.replace(file)
 from contextlib import contextmanager
 _batch_rng=None
+def v222():return state.get('version',20)>=222
+def v221():return globals().get('state',{}).get('version',221)>=221
+def v220():return state.get('version',20)>=220
+
+def fixed(label,result):
+    return roll(label,lambda r:result,segments=[(result,1)])
+
 def v214():return state.get('version',20)>=214
 
 def v212():
@@ -176,7 +183,8 @@ def choose(label,items,weights=None,display=str):
     if len(valid)==1 and not (v214() and label.endswith(' 禁图')) and not (v212() and label in ('补员','补员档位','调整席位','转会地区','转会目的队','首队','战队地区')):
         show(label,'·',display(valid[0]))
         return valid[0]
-    return roll(label,lambda r:r.choices(items,w)[0],display,lambda j:display(valid[j%len(valid)]))
+    parts=[(str(display(a)),weight) for a,weight in zip(items,w) if weight>0] if not fast and cursor>=len(history) else None
+    return roll(label,lambda r:r.choices(items,w)[0],display,lambda j:display(valid[j%len(valid)]),segments=parts)
 def test(label,p,yes='命中',no='未中'):
     return choose(label if v211() else f'{label}  {p:.2%}',[True,False],[p,1-p],lambda b:yes if b else no)
 def number(label,display,cuts=()):

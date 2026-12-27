@@ -9,14 +9,34 @@ from math import comb
 def performance(v):
     return 'EDCBAS'[bisect_left((.69,.84,.99,1.14,1.29),v)]
 
-def perf_weights(v,big):
+from functools import lru_cache
+
+@lru_cache(maxsize=512)
+def performance_table(v,big,modern):
+    # One table defines both the exact performance roll and each visible sector.
     shift=max(-.06,min(.06,(big-70)*.002))
-    result=Counter()
+    values=[]
+    weights=[]
     for (lo,hi),mass in zip(((-65,-36),(-35,-16),(-15,15),(16,35),(36,85)),(.12-shift,.20,.36,.20,.12+shift)):
         for raw in range(lo,hi+1):
-            factor=round(max(.30,min(2.20,1+.004*(v/10-75)+raw/100)),2)
-            result[performance(factor)]+=mass/(hi-lo+1)
-    return result
+            values.append(round(max(.30,min(2.20,1+.004*(v/10-75)+raw/100)),2))
+            weights.append(mass/(hi-lo+1))
+    grades=list(map(performance,values))
+    if modern and v>750:
+        # Smooth transition from the original 75 rating to the 90+ consistency bonus.
+        t=min(1,(v-750)/150)
+        e_target=.01*2**((900-max(900,v))/50)*2**((70-big)/30)
+        e_base=sum(w for g,w in zip(grades,weights) if g=='E')
+        e_share=(1-t)*e_base+t*min(e_target,e_base)
+        factors=dict(D=1-.55*t,C=1-.20*t,B=1+.08*t,A=1+.20*t,S=1+.32*t)
+        rest=sum(w*factors[g] for g,w in zip(grades,weights) if g!='E')
+        weights=[w*e_share/e_base if g=='E' else w*factors[g]*(1-e_share)/rest for g,w in zip(grades,weights)]
+    result=Counter()
+    for grade,w in zip(grades,weights):result[grade]+=w
+    return tuple(values),tuple(weights),tuple(result.items())
+
+def perf_weights(v,big):
+    return Counter(dict(performance_table(v,big,W.v221())[2]))
 
 def score_weights(a,b,goal,p):
     pending={(a,b):1.}
@@ -42,6 +62,9 @@ class Series:
         self.examples={}
 
     def perf(self,v,big,r):
+        if W.v221():
+            values,weights,_=performance_table(v,big,True)
+            return r.choices(values,weights)[0]
         shift=max(-.06,min(.06,(big-70)*.002))
         i=bisect_left((.12-shift,.32-shift,.68-shift,.88-shift),r.random())
         a,b=((-65,-36),(-35,-16),(-15,15),(16,35),(36,85))[i]

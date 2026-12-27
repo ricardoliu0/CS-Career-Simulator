@@ -1,4 +1,5 @@
 """Build one complete page per event, never one page per output line."""
+import wheel20 as W
 class News:
     def __init__(self):
         self.rows=[]
@@ -43,7 +44,9 @@ class News:
             self.moves.append(key+' '+v[0]+' → '+v[2])
         elif key=='切换影响':self.moves.extend(v)
         elif key=='年终综合':
-            self.post(self.year+' 年终变化','综合　'+self.base+' → '+v[0],*(['　 ·　'.join(self.moves)] if self.moves else []),'天赋　'+v[-1])
+            before=W.before_profile
+            lines=[k+'　'+(before[k]+' → ' if before[k]!=value else '')+value for k,value in W.profile.items()]
+            self.post(self.year+' 年终变化',*lines)
             self.season=self.season.rsplit('综合 ',1)[0]+'综合 '+v[0]
             self.moves=[]
         elif key=='转会窗口':

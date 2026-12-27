@@ -114,24 +114,36 @@ def api(d):
                 games.pop(sid,None)
                 g.close()
 
+def memory_line():
+    with lock:
+        count=len(games)
+        pids=[os.getpid()]+[g.proc.pid for g in games.values() if g.proc]
+    parts=[f'[MEMORY] 玩家={count}']
+    try:
+        rss=sum(int(next(row for row in Path(f'/proc/{pid}/status').read_text().splitlines()
+                         if row.startswith('VmRSS:')).split()[1]) for pid in pids)
+        parts.append(f'主进程及玩家 RSS 合计={rss/1024:.1f} MiB')
+    except (OSError,StopIteration,ValueError):
+        pass
+    for root,usage,limit in (('/sys/fs/cgroup','memory.current','memory.max'),
+                             ('/sys/fs/cgroup/memory','memory.usage_in_bytes','memory.limit_in_bytes')):
+        try:
+            used=int((Path(root)/usage).read_text())
+        except (OSError,ValueError):
+            continue
+        try:
+            cap=int((Path(root)/limit).read_text())
+            suffix=f' / {cap/2**20:.1f} MiB' if 0<cap<2**60 else ''
+        except (OSError,ValueError):
+            suffix=''
+        parts.append(f'容器={used/2**20:.1f} MiB'+suffix)
+        break
+    return ' | '.join(parts)
+
 def monitor_memory():
     while True:
-        try:
-            for path in (
-                '/sys/fs/cgroup/memory.current',
-                '/sys/fs/cgroup/memory/memory.usage_in_bytes'
-            ):
-                if Path(path).exists():
-                    used = int(Path(path).read_text()) / 1024**2
-                    with lock:
-                        count = len(games)
-                    print(f'[MEMORY] 玩家={count} 内存={used:.1f} MiB / 512 MB',
-                          flush=True)
-                    break
-            else:
-                print('[MEMORY] 无法读取容器内存',flush=True)
-        except Exception as e:
-            print('[MEMORY]',e,flush=True)
+        try:print(memory_line(),flush=True)
+        except Exception as e:print('[MEMORY]',e,flush=True)
         time.sleep(30)
 
 threading.Thread(target=monitor_memory,daemon=True).start()

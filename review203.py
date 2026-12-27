@@ -66,7 +66,7 @@ def cards(d):
         label={'points':'赛区积分','rmr':'RMR 资格赛','mainQ':'线下预选赛','minor':'Minor 预选赛','Legend':'传奇组席位','Returning':'回归席位','MRQ':'MRQ 预选赛','VRS':'VRS 排名资格','RMR范围外':'未进入 RMR 范围','缺有效榜位':'没有有效排名'}.get(mode,mode)
         return (zone+' · ' if zone else '')+label
     page('建档  /  '+name,f"{a['country']}   ·   {a['birth']} 年出生   ·   {a['age']} 岁于 {a['debut']} 年出道",f"出道原因  {a['reason']}    T 方 {a['pos']}    CT 方 {a['ct']}")
-    page('初始能力',f"综合 {fmt(a['initial'])}    天赋 {fmt(a['cap'])}",*attrs(a['attrs']))
+    page('初始能力',f"综合 {fmt(a['initial'])}    天赋 {fmt(a['cap'])}",*attrs(a['attrs']),*(['忠诚  '+a['loyalty']] if 'loyalty' in a else []))
     prev=None;prev_key=None;stats=Counter();teams=[];breaks=[];titles=[];awards=[];high=[];top=[];peak=0
     for r in d['seasons']:
         y=r['year'];head=f"{y}  /  {r['age']} 岁";reason=r['reason']
@@ -160,6 +160,13 @@ def cards(d):
                 moves.append('本次变动没有改变参与位置评分的属性，因此综合不变。')
             elif r['after']==r['after_cap']:moves.append('综合已达到天赋。')
             else:moves.append('按位置加权并保留一位小数后，综合未变。')
+        if 'loyalty' in a:
+            old=[r['ability'],r['cap'],*r['attrs']]
+            new=[r['after'],r['after_cap'],*r['after_x']]
+            lines=[k+'  '+(fmt(v)+' → ' if fmt(v)!=fmt(w) else '')+fmt(w)
+                   for k,v,w in zip(['综合','天赋',*ATTR],old,new)]
+            page(f'{y}  /  年终变化',*lines,'忠诚  '+a['loyalty'],'下赛季接任主指挥' if r.get('turn') else '')
+            continue
         page(f'{y}  /  年终变化',f"成长 {'命中' if r['up'] else '未中'}    下滑 {'命中' if r['down'] else '未中'}",
              *moves,f"综合 {fmt(r['ability'])} → {fmt(r['after'])}    天赋 {fmt(r['after_cap'])}",
              '下赛季接任主指挥' if r.get('turn') else '')

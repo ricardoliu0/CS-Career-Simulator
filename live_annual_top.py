@@ -46,7 +46,11 @@ class AnnualTop:
         lines={str(i):cuts[i-1] for i in (1,2,3,7,11,15,20)}
         def result(u):
             return next((b for i,b in BANDS if z+5*u>=cuts[i-1]),'榜外')
+        dominant=W.v220() and major['MVP']>=2 and major['win']>=2 and len(mvps)+major['MVP']>=8
+        if dominant:z=max(z,cuts[0])
         draw=5*(W.number(f'{y} 年度排名'+('（估算）' if y==2026 else ''),result,[(c-z)/5 for c in cuts]) if any(z<c<z+5 for c in cuts) else 0)
+        if W.v220() and not any(z<c<z+5 for c in cuts):
+            W.fixed(f'{y} 年度排名',result(0))
         W.show('年度排名',result(draw/5))
         score=z+draw
         audit=f'基础 {z:.2f} + 浮动 {draw:.2f} = {score:.2f}   第3/7/11/20线 '+ ' / '.join(f'{cuts[i-1]:.2f}' for i in (3,7,11,20))

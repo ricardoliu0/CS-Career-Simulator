@@ -56,6 +56,7 @@ class Honors:
         self.back=Random(seed+605)
         self.draw=Random(seed+606)
         self.flags={}
+        self.mvp_status={}
         self.count=defaultdict(Counter)
         self.hist=Counter()
 
@@ -73,8 +74,13 @@ class Honors:
             if place<0:return
         self.pick(y,name,'S',place,scores,me,out)
 
+    def no_mvp(self,y,name):
+        label='本届未设 MVP' if self.mvp_status[y,name]=='no' else 'MVP 待核实，本局不计'
+        W.fixed(name+' · MVP',label)
+
     def pick(self,y,name,kind,place,scores,me,out):
         has_m,has_e=self.flags[y,name]
+        if W.v220() and place==4 and not has_m:self.no_mvp(y,name)
         if not (has_m or has_e):return
         c=self.count[kind]
         c['参赛']+=1
@@ -138,7 +144,8 @@ class NonMajor:
         with (BASE/'calendar_v4.csv').open(encoding='utf-8-sig') as f:
             for r in csv.DictReader(f):
                 y=int(r['season'])
-                self.honors.flags[y,r['event']]=(r['mvp']=='yes',r['evp']=='yes')
+                self.honors.mvp_status[y,r['event']]=r['mvp']
+                self.honors.flags[y,r['event']]=(r['mvp']=='yes' or (W.v221() and r['mvp']=='review'),r['evp']=='yes' or (W.v222() and r['evp']=='review'))
                 rule=None
                 if r['mode']=='separate':
                     e=slots.pop(r['start_date'])
@@ -203,6 +210,7 @@ class NonMajor:
         c=self.honors.count['S']
         for name,place in places.items():
             has_m,has_e=self.honors.flags[y,name]
+            if W.v220() and place==4 and not has_m:self.honors.no_mvp(y,name)
             if not (has_m or has_e):continue
             c['参赛']+=1
             if not place:continue
