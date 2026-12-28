@@ -11,4 +11,4 @@ for name in files:
         with p.open('rb') as f:
             if f.read(16)!=b'SQLite format 3\0':missing.append(name)
 if missing:raise SystemExit('Missing or invalid files: '+', '.join(missing))
-print('V22.9 data files OK')
+print('V23.0 data files OK')

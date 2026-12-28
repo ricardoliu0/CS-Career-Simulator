@@ -535,6 +535,12 @@ def overhaul_weight(major,cups):
     if major=='semi':return .25
     return 1.
 
+def departure_gap(gap, captain, modern):
+    return gap*.3 if modern and captain and gap<0 else gap
+
+def staying_ids(rows,gone):
+    return {p for i,p,*_ in rows if i not in gone and p.isdigit()}
+
 def departures(rows,major,cups):
     # All eligible subsets share a single wheel. Retirements are mandatory.
     fixed={i for i,p,dest,forced,rate in rows if forced}
@@ -1144,6 +1150,7 @@ def generate():
                 gone=set()
                 friends=[]
                 combined=False
+                modern_window=W.state.get("version",0)>=230
                 risks_by_seat=[]
                 if not idle and not disband:
                     adj=-min(9,3*cups)+{'win':-12,'final':-8,'semi':-4,'early':5}.get(major,0)
@@ -1163,7 +1170,7 @@ def generate():
                         if W.v220() or forced or dest or missing:
                             rate=min(95,max(35,(80 if dest else 70)+adj))
                             if W.v220() and not forced:
-                                gap=s[i]-sum(s)/5
+                                gap=departure_gap(s[i]-sum(s)/5,i==ig,modern_window)
                                 rate=max(2,min(65,18+min(30,abs(gap)*.18)+adj))
                             risks_by_seat.append((i,p,dest,forced,rate))
                     combined=W.v208() and len(risks_by_seat)>3
@@ -1176,6 +1183,10 @@ def generate():
                                 W.show(player_name(p),'退役' if forced else '离队',('→ '+str(team_name(z,dest))) if dest else '')
                             if not forced and dest and (z,dest) in info and p in info[z,dest][3] and (tenure[i]>=3 or s[i]==max(s[h] for h in mates) or i==ig):
                                 friends.append((tenure[i]>=3,s[i],i==ig,0,dest,p))
+                staying=staying_ids(risks_by_seat,gone) if modern_window else set()
+                def available_team(t):
+                    return staying.isdisjoint(info[z,t][3])
+                friends=[f for f in friends if available_team(f[-2])]
                 target=None
                 protect=None
                 reason='留队'
@@ -1264,7 +1275,7 @@ def generate():
                     with W.batch(f'{z} 签约判定'):
                         refused=chance('拒绝签约',risk*(.7 if lead else 1))
                     if W.modern() and refused:W.show('未能签约，休赛')
-                opts=[t for t in years[z] if t!=k and t!=old and info[z,t][2]<=100]
+                opts=[t for t in years[z] if t!=k and t!=old and info[z,t][2]<=100 and available_team(t)]
                 if not refused and opts:
                     target=destination(opts)
                 elif kicked or disband or idle:
@@ -1330,6 +1341,9 @@ def generate():
                     reserved=major_test.finals.reserved(roster_year,roster_key,excluded) if '?' in excluded else set()
                     if roster_key=='10567' and '2241' in reserved:C['SAW排重窗口']+=1
                     m,h,b,expanded=candidates(z,k,n,excluded)
+                    if joined and staying:
+                        for pool in (m,h,*b,expanded):
+                            for pid in staying:pool.pop(pid,None)
                     if reserved:
                         removed=reserved.intersection(set(m)|set(h)|set(b[0])|set(b[1])|set(expanded))
                         C['昵称实际排重窗口']+=bool(removed)
@@ -1349,7 +1363,7 @@ def generate():
                         C['缺席']+=len(gone)-len(changed)
                         if log: print(json.dumps([num,z,k,'pending',sorted(gone-changed.keys())]),file=log)
                         assert not joined and attempt==0
-                        opts=[t for t in years[z] if t not in (old,k) and info[z,t][2]<=100]
+                        opts=[t for t in years[z] if t not in (old,k) and info[z,t][2]<=100 and available_team(t)]
                         if not opts:
                             if W.v212():W.show('原队未能补齐五人阵容，暂无其他战队可选')
                             reason='无队休赛'

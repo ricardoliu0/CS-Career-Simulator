@@ -21,7 +21,7 @@ def feedback(env):
             fields.append(v.strip())
         kind,msg,contact,context=fields
         if kind not in ('Bug','Data','Balance','Suggestion','Other') or not msg:return '400 Bad Request'
-        text=f'V1.0 / build 22.9\n{context}\nContact: {contact or "-"}\n\n{msg}'
+        text=f'V1.0 / build 23.0\n{context}\nContact: {contact or "-"}\n\n{msg}'
         text.encode()
     except (ValueError,TypeError,RecursionError):return '400 Bad Request'
     key,sender,to=[os.getenv(k,'').strip() for k in ('BREVO_API_KEY','BREVO_SENDER','FEEDBACK_TO')]

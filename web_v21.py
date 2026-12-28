@@ -148,7 +148,7 @@ def server():
             if p.resolve()!=ROOT/p:continue
             try:
                 v=json.loads(p.read_text())
-                if v['version'] in (211,212,213,214,220,221,222,223,224,228) and not v.get('archive'):
+                if v['version'] in (211,212,213,214,220,221,222,223,224,228,230) and not v.get('archive'):
                     slots[p.parent.name]=[v['id'],v['mode'],sum(t['result']!='已结算' for t in v['history']),v['version']]
             except (OSError,ValueError,KeyError,TypeError):continue
         return slots
