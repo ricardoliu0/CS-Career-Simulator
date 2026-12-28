@@ -127,7 +127,10 @@ body:has(#notice225[open]){overflow:hidden}
 <details id=settings><summary><span id=settitle>自定义开局</span></summary>
 <small>未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。综合按位置和四项能力计算。指定天赋在档内随机，其他指定等第取档内最低值。</small>
 <div id=fields></div><button id=reset223 class=mini>全部随机</button></details>
-<button class=primary style="margin-top:18px" id=start>开始生涯　→</button><p style="color:#abb5bf;font-size:13px">同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。</p><div id=resume><label for=slots>继续未完成的生涯</label><div class=row><select id=slots style="min-width:0"></select><button class=mini style="flex:none" id=load>继续</button></div></div></section>
+<button class=primary style="margin-top:18px" id=start>开始生涯　→</button><p style="color:#abb5bf;font-size:13px">同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。</p><div id=resume class=hidden><label for=slots id=saveTitle></label>
+<div class=row><select id=slots style="min-width:0;flex:1"></select><button class=mini style="flex:none" id=load></button></div>
+<p id=played229 style="color:#abb5bf;font-size:13px"></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class=mini id=delete229 style="color:#ffaaa4"></button><button class=mini id=clear229></button></div></div></section>
 <section class=panel id=side><div class=tag>CAREER LOG</div><h2 id=player></h2><div id=season></div><div id=keyBox><small>转盘选项</small><div id=keyList></div></div><div class=tabs><button>动态</button><button>抽取记录</button></div><div class=feed id=feed></div><small id=save></small></section></div>
 <footer><span>CS CAREER　 /　 WEB 1.0</span><span>ENGINE　1.0　 ·　 本地自动保存</span></footer></main>
 <script>
@@ -258,7 +261,7 @@ function render(s){
    window.scrollTo(0,0);return
  }
  legend(s);angle=0;$('dial').style.transform='rotate(0deg)';
- if(home){draw(['瞄准','道具','理解','狙击','战术','心态','协作','沟通'].map(v=>[v,45]));txt('sub','CS CAREER');txt('center','2016–26');$('slots').replaceChildren();for(let [id,[n,m,k,ver]] of Object.entries(s.saves))$('slots').add(new Option(n+' · '+(ver<214?'旧档 · ':'')+modes[m-1]+' · '+k+' 项 · '+id.slice(-5),id));show('resume',$('slots').length);return}
+ if(home){draw(['瞄准','道具','理解','狙击','战术','心态','协作','沟通'].map(v=>[v,45]));txt('sub','CS CAREER');txt('center','2016–26');list229(true);return}
  if(s.wheels?.length){
   s.wheels.forEach((w,i)=>{
    txt('name'+i,w.name);txt('center'+i,pending?w.result:'待抽取');draw(w.options,'dial'+i);
@@ -287,15 +290,54 @@ async function browserSession215(){
  }
  return navigator.locks ? navigator.locks.request('cs-session-init',readOrCreate) : readOrCreate();
 }
-function sync215(s){
- if(s.stage==='home'){
-  s.saves={};
-  for(let k of Object.keys(localStorage).filter(k=>k.startsWith(prefix215))){
-   try{s.saves[k.slice(prefix215.length)]=JSON.parse(localStorage.getItem(k)).meta}catch{}
-  }
+const copy229={
+ zh:['未完成的生涯','继续','删除所选','清理 0 项存档','最后游玩','旧档，时间未知','项','确定永久删除以下本机存档吗？此操作无法撤销。','旧档','人生','无限','创造'],
+ tw:['未完成的生涯','繼續','刪除所選','清理 0 項存檔','最後遊玩','舊檔，時間未知','項','確定永久刪除以下本機存檔嗎？此操作無法復原。','舊檔','人生','無限','創造'],
+ en:['Unfinished careers','Resume','Delete selected','Clear empty saves','Last played','Unknown (older save)','steps','Permanently delete these local saves? This cannot be undone.','Legacy','Life','Unlimited','Creative']
+};
+function saves229(){
+ const rows=[];
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(prefix215))continue;
+  try{
+   const raw=localStorage.getItem(key),{meta,save,playedAt}=JSON.parse(raw);
+   if(!Array.isArray(meta)||typeof save!=='string'||!save)continue;
+   const [name,m,count,ver]=meta;
+   if(typeof name!=='string'||![1,2,3].includes(m)||!Number.isSafeInteger(count)||count<0)continue;
+   rows.push({key,id:key.slice(prefix215.length),raw,name,m,count,ver,time:Number.isFinite(playedAt)?playedAt:0})
+  }catch{}
  }
+ return rows.sort((a,b)=>b.time-a.time)
+}
+function list229(keep=false){
+ const c=copy229[language],rows=saves229(),box=$('slots'),old=box.value;
+ const empty=rows.filter(r=>r.count===0);
+ show('resume',rows.length);
+ const label=r=>[r.name,r.ver<214?c[8]:'',c[8+r.m],r.count+' '+c[6],r.id.slice(-5)].filter(Boolean).join(' · ');
+ const stamp=r=>r.time?new Date(r.time).toLocaleString(locales225[language].tag,{dateStyle:'short',timeStyle:'short'}):c[5];
+ box.replaceChildren(...rows.map(r=>new Option(label(r)+' · '+stamp(r),r.id)));
+ if(keep&&rows.some(r=>r.id===old))box.value=old;
+ txt('saveTitle',c[0]+' ('+rows.length+')');txt('load',c[1]);txt('delete229',c[2]);
+ txt('clear229',c[3]+' ('+empty.length+')');show('clear229',empty.length);
+ box.onchange=()=>{const r=rows[box.selectedIndex];txt('played229',r?c[4]+' · '+stamp(r):'')};
+ box.onchange();
+ function remove(targets){
+  if(busy||!targets.length)return;
+  const lines=targets.slice(0,6).map(label);
+  if(targets.length>6)lines.push('…');
+  if(!confirm(c[7]+' ('+targets.length+')\n\n'+lines.join('\n')))return;
+  for(const r of targets)if(localStorage.getItem(r.key)===r.raw)localStorage.removeItem(r.key);
+  list229(true)
+ }
+ $('delete229').onclick=()=>remove(rows.slice(box.selectedIndex,box.selectedIndex+1));
+ $('clear229').onclick=()=>remove(empty)
+}
+window.addEventListener('storage',e=>{
+ if(state.stage==='home'&&(!e.key||e.key.startsWith(prefix215)))list229(true)
+});
+function sync215(s){
  if(s.save){
-  try{localStorage.setItem(prefix215+s.slot,JSON.stringify({meta:[s.nick,s.mode,s.hist.length,214],save:s.save}))}
+  try{localStorage.setItem(prefix215+s.slot,JSON.stringify({meta:[s.nick,s.mode,s.hist.length,214],playedAt:Date.now(),save:s.save}))}
   catch{s.message='保存失败，请检查浏览器存储空间，请勿关闭网页。'}
  }
  if(s.report)localStorage.removeItem(prefix215+s.slot)

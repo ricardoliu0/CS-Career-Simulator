@@ -510,7 +510,7 @@ for(const id of ['language','noticeLang']){
  el.value=language;
 }
 const logs228=(/*CHANGES228*/[]).sort((a,b)=>b.date.localeCompare(a.date)||b.version.localeCompare(a.version,undefined,{numeric:true}));
-const latest228=logs228[0].date+'/'+logs228[0].version;
+const latest228=logs228[0].date+'/'+logs228[0].version+'/'+(logs228[0].revision||1);
 const copy228={
  zh:['更新日志','最新','反馈','反馈类型','反馈内容（最多 1000 字）','联系方式（选填）','游戏错误|数据错误|平衡性|功能建议|其他','提交反馈','关闭','将通过 Brevo 发给开发者。请勿填写密码或密钥。随附信息','发送中…','感谢反馈，邮件服务已接收。','反馈邮箱尚未配置，内容未发送。','提交过于频繁或已达限额，请稍后再试。','发送未确认，请稍后再试。','请填写反馈内容。'],
  tw:['更新日誌','最新','回饋','回饋類型','回饋內容（最多 1000 字）','聯絡方式（選填）','遊戲錯誤|資料錯誤|平衡性|功能建議|其他','送出回饋','關閉','將透過 Brevo 寄給開發者。請勿填寫密碼或金鑰。隨附資訊','傳送中…','感謝回饋，郵件服務已接收。','回饋信箱尚未設定，內容未送出。','送出過於頻繁或已達上限，請稍後再試。','傳送未確認，請稍後再試。','請填寫回饋內容。'],
@@ -616,7 +616,7 @@ function tr(v){
 const originals=new WeakMap();
 function translateNode(root){
  if(root.nodeType===3){
-  if(root.parentElement?.closest('script,style,#notice225,#about225,#feedback226,#updates228,#panel228,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
+  if(root.parentElement?.closest('script,style,#resume,#notice225,#about225,#feedback226,#updates228,#panel228,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
   const raw=originals.get(root)??root.data;
   if(!/[一-鿿]/.test(raw))return;
   originals.set(root,raw);
