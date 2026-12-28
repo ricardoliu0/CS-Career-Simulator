@@ -18,7 +18,9 @@ for r in rows(annual/'annual_pool.csv'):
         teams[r['year']][r['key']]=r['name']
 fields={'国籍':list(countries),'出生年份':list(map(str,range(1997,2011))),
         '出道年龄':list(map(str,range(14,20))),'位置':['主狙','步枪'],'兼任指挥':['是','否'],
-        '初始综合':list(map(str,range(50,96))),'天赋':list('SABCD'),
+        'T 方位置':'突破 自由 补枪 道具'.split(),'CT 方位置':'大区主防 大区协防 小区主防 小区协防'.split(),
+        '出道原因':'热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘'.split(),
+        **{k:list('SABCDE') for k in '瞄准 道具 理解 狙击'.split()},'天赋':list('SABCD'),
         **{k:list('SABCDE') for k in '颜值 战术 心态 大赛发挥 职业态度 团队协作 沟通 忠诚'.split()}}
 def validate(c):
     if not isinstance(c,dict):raise ValueError()
@@ -27,5 +29,6 @@ def validate(c):
     y=int(c.get('出生年份',0))+int(c.get('出道年龄',0))
     if '出生年份' in c and '出道年龄' in c and not 2016<=y<=2025:raise ValueError()
     if '首队' in c and c['首队'] not in teams.get(str(y),{}):raise ValueError()
-    if int(c.get('初始综合',50))>=100-10*'SABCD'.index(c.get('天赋','S')):raise ValueError()
+    if c.get('位置')=='主狙' and ('T 方位置' in c or 'CT 方位置' in c):raise ValueError()
+    if any('SABCDE'.index(c.get(k,'E'))<'SABCD'.index(c.get('天赋','S')) for k in '瞄准 道具 理解 狙击'.split()):raise ValueError()
     return c

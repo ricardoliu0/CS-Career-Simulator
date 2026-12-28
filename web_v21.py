@@ -114,8 +114,8 @@ def worker():
                     key=outcome(text)
                     marginal[key]=marginal.get(key,0.)+w
                 parts=list(marginal.items())
-                if set(marginal)<=set('SABCDE'):
-                    parts=[(g,marginal[g]) for g in 'SABCDE' if g in marginal]
+                if set(marginal)<=set(['S+',*'SABCDE']):
+                    parts=[(g,marginal[g]) for g in ['S+',*'SABCDE'] if g in marginal]
                 wheels.append(dict(name=name,options=parts,result=outcome(result) if result else ''))
         snapshot(stage,label=label,options=list(merged.items()) if not duo else [],wheels=wheels,index=W.cursor+1,
                  result=(W.state.get('pending') or {}).get('result',''))
@@ -148,7 +148,7 @@ def server():
             if p.resolve()!=ROOT/p:continue
             try:
                 v=json.loads(p.read_text())
-                if v['version'] in (211,212,213,214,220,221,222,223) and not v.get('archive'):
+                if v['version'] in (211,212,213,214,220,221,222,223,224) and not v.get('archive'):
                     slots[p.parent.name]=[v['id'],v['mode'],sum(t['result']!='已结算' for t in v['history']),v['version']]
             except (OSError,ValueError,KeyError,TypeError):continue
         return slots

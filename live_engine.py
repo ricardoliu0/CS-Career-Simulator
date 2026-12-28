@@ -87,23 +87,25 @@ def openings(n):
                 continue
             break
         while True:
+            fixed=any(k in custom for k in W.ATTR[:4])
+            rifle='T 方位置' in custom or 'CT 方位置' in custom
             max_skill=min(950,999-100*'SABCD'.index(custom.get('天赋','S')))
             def draw_skill(r):
                 while True:
                     value=skill(r)
                     if value<=max_skill:return value
-            a,d,h,s=[int(custom['初始综合'])*10]*4 if '初始综合' in custom else [W.roll(attr,draw_skill,W.grade if W.v211() else lambda v:v/10,segments=W.grades([0 if i< 'SABCD'.index(custom.get('天赋','S')) else w for i,w in enumerate([15,200,390,300,85,10])])) for attr in W.ATTR[:4]]
+            a,d,h,s=[int(custom['初始综合'])*10]*4 if '初始综合' in custom else [900-100*'SABCDE'.index(custom[attr]) if attr in custom else W.roll(attr,draw_skill,W.grade if W.v211() else lambda v:v/10,segments=W.grades([0 if i< 'SABCD'.index(custom.get('天赋','S')) else w for i,w in enumerate([15,200,390,300,85,10])])) for attr in W.ATTR[:4]]
             gap=s//100-a//100
-            if custom.get('位置')=='主狙' or ('位置' not in custom and gap>=0 and W.test('主狙判定',(20,35,50,65)[min(3,gap)]/100,'主狙','步枪')):
+            if custom.get('位置')=='主狙' or (not rifle and '位置' not in custom and gap>=0 and W.test('主狙判定',(20,35,50,65)[min(3,gap)]/100,'主狙','步枪')):
                 t=ct='主狙'
                 start=(20*a+5*d+15*h+60*s+50)//100
             else:
                 fit=[(a*wa+d*wd+h*wh)/1000 for wa,wd,wh in T.values()]
-                t=W.choose('T 方位置',T,[2**((v-max(fit))/5) for v in fit] if W.v211() else None); ct=W.choose('CT 方位置',CT)
+                t=custom.get('T 方位置') or W.choose('T 方位置',T,[2**((v-max(fit))/5) for v in fit] if W.v211() else None); ct=custom.get('CT 方位置') or W.choose('CT 方位置',CT)
                 def side(w):
                     return a*w[0]+d*w[1]+h*w[2]
                 start=(3*side(T[t])+2*side(CT[ct])+250)//500
-            if start>=500: break
+            if fixed or start>=500: break
             W.show('综合未达标，重新抽取基础能力')
 
         W.show('位置',t,ct,'综合',W.grade(start) if W.v211() else start/10)
@@ -118,10 +120,10 @@ def openings(n):
             for lo,hi,q in zip(edges,edges[1:],(5,10,40,30,15)):
                 for g in range(4,11):
                     overlap=max(0,min(hi,100*g+99.5)-max(lo,100*g-.5))
-                    if overlap:mass[W.grade(g*100)]+=q*overlap/(hi-lo)
-            cap=max(start,950-100*'SABCD'.index(custom['天赋'])) if '天赋' in custom else W.roll('天赋',talent,W.grade,segments=W.grades([mass[g] for g in 'SABCDE']))
+                    if overlap:mass[W.grade(min(999,g*100))]+=q*overlap/(hi-lo)
+            cap=max(start,(900 if W.state.get('version',0)>=224 else 950)-100*'SABCD'.index(custom['天赋'])) if '天赋' in custom else W.roll('天赋',talent,lambda n:W.grade(min(n,999)),segments=W.grades([mass[g] for g in 'SABCDE']))
         else:cap=W.roll('天赋上限',talent,lambda v:v/10)
-        assert 500<=start<=cap<=1000 and 14<=year-birth<=19
+        assert 400<=start<=cap<=1000 and 14<=year-birth<=19
         yield year,age,country,t,start,cap,attempts,checks,ct,[a,d,h,s]
 
 
@@ -267,7 +269,7 @@ def social_roll(label):
     return W.number(label,lambda u:'SABCDE'[bisect_right(SOCIAL,u)],SOCIAL)
 
 def profile(x,skill,cap):
-    return dict([('综合',W.grade(skill)),('天赋',W.grade(cap)),*zip(W.ATTR,map(W.grade,x)),('忠诚',getattr(W,'loyalty','旧档未抽取'))])
+    return dict([('综合',W.grade(skill)),('天赋',W.grade(min(999,cap))),*zip(W.ATTR,map(W.grade,x)),('忠诚',getattr(W,'loyalty','旧档未抽取'))])
 
 def complete_attrs(x,tac,coop,v):
         x.extend([0]*7)
@@ -278,7 +280,7 @@ def complete_attrs(x,tac,coop,v):
                 if W.v220() and ix in (9,10):g=9-bisect_right(SOCIAL,coop if ix==9 else v)
                 return g*100+r.randrange(51 if g==9 else 100)
             g=W.state.get('custom',{}).get(W.ATTR[ix])
-            if g:x[ix]=950-100*'SABCDE'.index(g)
+            if g:x[ix]=(900 if W.state.get('version',0)>=224 else 950)-100*'SABCDE'.index(g)
             elif W.v211() and weights0 is None:
                 with W.batch('档内数值'):x[ix]=W.roll(W.ATTR[ix],attr)
             elif W.v211():x[ix]=W.roll(W.ATTR[ix],attr,W.grade,segments=W.grades(weights0))
@@ -313,7 +315,7 @@ def debut(n,inputs):
         first+=attempts==1
         with (W.batch('隐藏特性') if W.v211() else nullcontext()):
             early=W.test('早熟',(0,5,10,20,35,50)[bisect_left((899,929,949,969,989),cap)]/100)
-            if '初始综合' not in W.state.get('custom',{}) and early and start<750 and cap>=970 and W.test('首年暴击',.5):
+            if not any(k in custom for k in ['初始综合',*W.ATTR[:4]]) and early and start<750 and cap>=970 and W.test('首年暴击',.5):
                 rate=W.roll('暴击比例',lambda r:r.randint(40,60),lambda v:f'{v}%')
                 crit+=1
                 start+=min(880-start,((cap-start)*rate+50)//100)
@@ -695,7 +697,7 @@ def season(x,w,base,cap,age,u,j,early,keep,record,idle,lead):
                 for k in range(size):masses[W.grade(change_at(start_q+q*(k+.5)/size))]+=q/size
             if W.v212():
                 W.show(W.ATTR[i],'当前',W.grade(before),'·',('仅有一个可达等第，实际变化仍在转动时抽取' if len(masses)==1 else '按实际变化后的等第展示'))
-            x[i]=W.roll(W.ATTR[i]+(' · 成长后' if gain else ' · 下滑后'),lambda r:change_at(r.random()),W.grade,segments=W.grades([masses[g] for g in 'SABCDE']))
+            x[i]=W.roll(W.ATTR[i]+(' · 成长后' if gain else ' · 下滑后'),lambda r:change_at(r.random()),W.grade,segments=[(g,masses[g]) for g in ['S+',*'SABCDE'] if masses[g]])
             current=min(cap,score(x,w))
             W.profile=profile(x,current,cap)
             W.show(W.ATTR[i],W.grade(before),'→',W.grade(x[i]),'综合',W.grade(current))
@@ -926,7 +928,7 @@ def generate():
     annual_top=AnnualTop(SEED)
     growth=Random(SEED+200)
     for num,(y,age,home,skill,cap,lead,sniper,k,aw,ig,s,me,comm,pos,ct,x,early,tac,coop,v,intl) in enumerate(debut(args.n,inputs),1):
-        background=W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘'.split(),[22,16,10,8,8,6,30]) if W.v211() else W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘 家庭熏陶'.split(),[30,22,16,8,8,7,6,3])
+        background=W.state.get('custom',{}).get('出道原因') or W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘'.split(),[22,16,10,8,8,6,30]) if W.v211() else W.choose('出道原因','热爱游戏 天赋出众 赚钱谋生 追名逐利 家境贫寒 朋友引荐 青训发掘 家庭熏陶'.split(),[30,22,16,8,8,7,6,3])
         n,area,r,ids,_,_=info[y,k]
         baseline=rating(s,rankings.bonus.get((y,ids[ig]),1))
         roster_year,roster_key=y,k
@@ -948,7 +950,7 @@ def generate():
         identity=dict(country=NAMES[CODES.index(home)],birth=y-age,debut=y,age=age,reason=background,cap=cap,initial=skill,attrs=list(x),early=early,pos=pos,ct=ct)
         W.profile=profile(x,skill,cap)
         if W.v220():identity['loyalty']=W.loyalty
-        W.show('建档完成',identity['country'],y-age,'年出生',y,'年出道',background,'综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(cap) if W.v211() else cap/10)
+        W.show('建档完成',identity['country'],y-age,'年出生',y,'年出道',background,'综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(min(999,cap)) if W.v211() else cap/10)
         reason='出道'
         joined=True
         protect=None
@@ -1057,7 +1059,7 @@ def generate():
                                    season_no,early,keep,high,idle,lead)
             W.before_profile=W.start_profile
             W.profile=profile(x,skill,cap)
-            W.show('年终综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(cap) if W.v211() else cap/10)
+            W.show('年终综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(min(999,cap)) if W.v211() else cap/10)
             rec.update(up=up,down=down,risk=risk,up_pct=up_pct,moves=moves,after=skill,after_x=list(x),after_cap=cap)
             path.append(skill)
             comm=max(0,min(3,7-(x[10]-penalty)//100))

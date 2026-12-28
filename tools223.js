@@ -14,9 +14,13 @@ for(const [key,values] of Object.entries({...fields223,首队:[]})){
  fill223(key,values.map(x=>[x,x]))
 }
 function filter223(){
- const birth=+controls.get('出生年份').value,skill=+controls.get('初始综合').value;
+ const birth=+controls.get('出生年份').value,skill=Math.min(...['瞄准','道具','理解','狙击'].map(k=>'SABCDE'.indexOf(controls.get(k).value||'E')));
+ const awp=controls.get('位置').value==='主狙';
+ for(const k of ['T 方位置','CT 方位置']){
+   const el=controls.get(k);el.disabled=awp;if(awp)el.value='';
+ }
  fill223('出道年龄',fields223.出道年龄.filter(a=>!birth||(birth+ +a>=2016&&birth+ +a<=2025)).map(x=>[x,x]));
- fill223('天赋',fields223.天赋.filter((g,i)=>skill<100-10*i).map(x=>[x,x]));
+ fill223('天赋',fields223.天赋.filter((g,i)=>i<=skill).map(x=>[x,x]));
  const year=birth+ +controls.get('出道年龄').value;
  fill223('首队',Object.entries(teams223[year]||{}).sort((a,b)=>a[1].localeCompare(b[1])));
  controls.get('首队').disabled=!teams223[year];
@@ -149,7 +153,7 @@ const english=Object.fromEntries(`普通 Regular
 可以重抽当前结果 Reroll any result
 创造 Creative
 可以重抽，回到指定步骤 Reroll or rewind
-未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。初始综合会统一四项基础能力。 Leave fields random to spin. Choose birth year and debut age to unlock the first team. Setting overall gives all four base skills the same rating.
+未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。综合按位置和四项能力计算。指定等第取档内最低值，E 取 40。 Leave fields random to spin. Choose birth year and debut age to unlock the first team. Overall uses role weights and four skills. Selected grades start at their minimum (E = 40).
 全部随机 Reset to random
 开始生涯 Start career
 同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。 Tabs share a game. After 3 idle minutes, resume from a local save. Keep site data and download your final report.
@@ -167,7 +171,7 @@ const english=Object.fromEntries(`普通 Regular
 查看详情 Details
 回到此项 Rewind here
 暂无已确认记录 No confirmed rolls
-普通赛事 Non-Major
+普通赛事 Regular
 模式 mode
 队友离队名单 Departing teammates
 一次抽出所有离队队友，每个选项是一种组合。 Each option represents a group of departing teammates.
@@ -194,7 +198,6 @@ const english=Object.fromEntries(`普通 Regular
 是 Yes
 否 No
 随机 Random
-初始综合 Starting overall
 出道年龄 Debut age
 兼任指挥 In-game leader
 大洲 Continent
@@ -438,14 +441,104 @@ const english=Object.fromEntries(`普通 Regular
 请从下方选择存档继续。 Choose a local save below.
 同时在线人数已满，请稍后重试。 All slots occupied. Try again soon.
 未能载入生涯，请保留浏览器存档并联系站长。 Load failed. Keep your save and contact the host.`.split('\n').map(s=>[s.slice(0,s.indexOf(' ')),s.slice(s.indexOf(' ')+1)]));
+Object.assign(english,{
+ 'T 方位置':'T-side role','CT 方位置':'CT-side role',
+ '一打五翻盘':'Won a 1v5 clutch','1 HP 一打三':'Won a 1v3 on 1 HP',
+ '两秒五杀':'Aced in two seconds','两次手枪局全包':'Dominated both pistol rounds',
+ '烈火拆包':'Defused in the flames','五人眼皮下偷包':'Pulled off a ninja defuse against five',
+ '踩火读秒下包':'Planted in the flames at the last second','空中双杀':'Scored two kills in midair',
+ '跳起一穿二':'Hit a jumping collateral','经济局五杀翻盘':'Won an eco round with an ace'
+});
 const names223=new Intl.DisplayNames(['en'],{type:'region'});
 for(const [name,code] of Object.entries(regions))english[name]=names223.of(code);
 const pattern223=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length).join('|'),'gu');
+// Add a locale here with its own notice and optional UI dictionary (ui).
+// Missing notice fields and untranslated UI strings fall back to English.
+const locales225={
+ zh:{name:'简体中文',tag:'zh-CN',notice:{
+ link:'模拟说明',title:'开始你的职业生涯之前',
+ intro:'欢迎来到 CS Career Simulator。我们用真实的 CS 赛事和阵容数据搭建了一个平行世界。为了让一段职业生涯能在转盘上玩完，部分历史细节和比赛规则做了简化。',
+ history:'历史数据',facts:[
+ '每支战队每年选取一套代表阵容。它可能与某场比赛的实际首发不同，同一名选手也可能出现在当年的多支战队中。',
+ '部分主狙、指挥和其他位置由历史数据推断。缺失的能力数据由模型估算。',
+ '战队更名、收购、解散和转会等事件可能未被完整还原。'],
+ model:'模拟规则',rules:[
+ '能力值、天赋和成长曲线仅用于游戏计算。签约、转会、成长和退役都带有随机性。',
+ '世界排名、赛事邀请、Major 资格和赛区名额采用简化规则。部分赛事省略了逐轮比赛，参赛队伍和结果可能与历史不同。',
+ 'MVP、EVP 和年度 TOP 20 由游戏独立评选。国籍、语言、年龄和赛区限制也做了简化。'],
+ people:'真实人物与组织',fiction:'比赛名场面和部分新闻由游戏虚构。随机生成的剧情、评价、转会和赛果不代表相关个人或组织的真实经历、能力或立场。',
+ unofficial:'本项目为非官方模拟作品，与 Valve、HLTV、赛事主办方、俱乐部及职业选手均无官方关联。',
+ motto:'历史决定了你的起点，转盘决定了你的未来。',joke:'如果你在 NAVI 替换了 s1mple，却连续三年无缘 Major，请尊重转盘的决定。',
+ hide:'不再自动显示',ok:'我已了解，开始游戏 →'}},
+ tw:{name:'繁體中文',tag:'zh-Hant',notice:{
+ link:'模擬說明',title:'開始你的職業生涯之前',
+ intro:'歡迎來到 CS Career Simulator。我們用真實的 CS 賽事和陣容資料打造了一個平行世界。為了讓你能用轉盤玩完整段職業生涯，部分歷史細節和比賽規則做了簡化。',
+ history:'歷史資料',facts:[
+ '每支戰隊每年選用一套代表陣容，可能與特定比賽的實際先發不同。同一名選手也可能出現在當年的多支戰隊中。',
+ '部分主狙、指揮和其他位置由歷史資料推斷。缺少的能力資料由模型估算。',
+ '戰隊更名、收購、解散和轉會等事件可能未被完整還原。'],
+ model:'模擬規則',rules:[
+ '能力值、天賦和成長曲線僅用於遊戲計算。簽約、轉會、成長和退役都帶有隨機性。',
+ '世界排名、賽事邀請、Major 參賽資格和賽區名額採用簡化規則。部分賽事省略了逐輪比賽，參賽隊伍和結果可能與歷史不同。',
+ 'MVP、EVP 和年度 TOP 20 由遊戲獨立評選。國籍、語言、年齡和賽區限制也做了簡化。'],
+ people:'真實人物與組織',fiction:'比賽精彩時刻和部分新聞由遊戲虛構。隨機產生的劇情、評價、轉會和賽果不代表相關個人或組織的真實經歷、能力或立場。',
+ unofficial:'本專案為非官方模擬作品，與 Valve、HLTV、賽事主辦單位、俱樂部及職業選手均無官方關聯。',
+ motto:'歷史決定了你的起點，轉盤決定了你的未來。',joke:'如果你在 NAVI 取代了 s1mple，卻連續三年無緣 Major，請尊重轉盤的決定。',
+ hide:'不再自動顯示',ok:'我已了解，開始遊戲 →'}},
+ en:{name:'English',tag:'en',notice:{
+ link:'About the simulation',title:'Before you start your career',
+ intro:'Welcome to CS Career Simulator. Your career starts with real CS rosters and tournament data. We simplified some historical details and competition rules so you can play through a career one spin at a time.',
+ history:'Historical data',facts:[
+ 'Each team has one representative lineup per year. It may differ from the lineup at a specific event, and a player may appear on multiple teams in the same year.',
+ 'We infer some AWP, IGL and other roles from historical data and estimate missing player ratings.',
+ 'The simulation may omit team name changes, acquisitions, disbandments and roster moves.'],
+ model:'Simulation rules',rules:[
+ 'Ratings, potential and growth curves are game mechanics. Chance affects signings, transfers, development and retirement.',
+ 'World rankings, invitations, Major qualification and regional slots follow simplified rules. Some events skip individual rounds. Teams and results may differ from historical records.',
+ 'The game awards MVPs, EVPs and annual Top 20 spots using its own criteria. It also simplifies nationality, language, age and regional restrictions.'],
+ people:'Real people and organizations',fiction:'Match highlights and some news stories are fictional. Generated stories, assessments, transfers and results do not represent the actual experiences, abilities or views of the people or organizations involved.',
+ unofficial:'This unofficial project has no affiliation with Valve, HLTV, tournament organizers, clubs or professional players.',
+ motto:'History sets your starting point. The wheel decides what comes next.',joke:'If you replace s1mple on NAVI and miss three years of Majors, please respect the wheel’s decision.',
+ hide:'Don’t show automatically',ok:'Got it, let’s play →'}}
+};
+const notice=$('notice225'),pref225='cs-career-hide-notice';
 let language=localStorage.getItem('cs223-language')||'zh';
-$('language').value=language;
+if(!Object.hasOwn(locales225,language))language='zh';
+for(const id of ['language','noticeLang']){
+ const el=$(id);
+ el.replaceChildren(...Object.entries(locales225).map(([key,l])=>new Option(l.name,key)));
+ el.value=language;
+}
+function paintNotice(){
+ const n={...locales225.en.notice,...locales225[language].notice};
+ $('about225').textContent=n.link;
+ $('noticeTitle').textContent=n.title;
+ $('hideLabel').textContent=n.hide;
+ $('accept225').textContent=n.ok;
+ const body=$('noticeText');body.replaceChildren();
+ function add(tag,value,parent=body){
+  const item=document.createElement(tag);item.textContent=value;parent.append(item);return item
+ }
+ add('p',n.intro);
+ for(const [heading,items] of [[n.history,n.facts],[n.model,n.rules]]){
+  add('h3',heading);const list=add('ul','');for(const item of items)add('li',item,list)
+ }
+ add('h3',n.people);add('p',n.fiction);add('p',n.unofficial);add('strong',n.motto);add('p',n.joke);
+ body.scrollTop=0;
+}
+function openNotice(auto){
+ $('hide225').checked=auto||localStorage.getItem(pref225)==='1';
+ notice.showModal();$('noticeText').scrollTop=0;
+}
+$('about225').onclick=()=>openNotice(false);
+$('accept225').onclick=()=>{
+ localStorage.setItem(pref225,$('hide225').checked?'1':'0');
+ notice.close();
+};
 function tr(v){
  if(typeof v!=='string'||language==='zh'||!/[一-鿿]/.test(v))return v;
  if(language==='tw')return v.replace(/[一-鿿]/g,k=>traditional[k]||k);
+ if(locales225[language].ui?.[v])return locales225[language].ui[v];
  if(english[v])return english[v];
  v=v.replace(/截至 2026 年底未退役，(\d+) 岁/,'Active at the end of 2026, age $1')
     .replace(/(\d+) 年退役，(\d+) 岁/,'Retired in $1 at age $2')
@@ -464,7 +557,7 @@ function tr(v){
 const originals=new WeakMap();
 function translateNode(root){
  if(root.nodeType===3){
-  if(root.parentElement?.closest('script,style,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
+  if(root.parentElement?.closest('script,style,#notice225,#about225,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
   const raw=originals.get(root)??root.data;
   if(!/[一-鿿]/.test(raw))return;
   originals.set(root,raw);
@@ -476,12 +569,16 @@ function translateNode(root){
  }
 }
 function localize(){
- document.documentElement.lang={zh:'zh-CN',tw:'zh-Hant',en:'en'}[language];
+ document.documentElement.lang=locales225[language].tag;
+ paintNotice();
  translateNode(document.body);document.title=tr('CS / 职业生涯')
 }
-$('language').onchange=()=>{
- language=$('language').value;localStorage.setItem('cs223-language',language);
+$('language').onchange=$('noticeLang').onchange=e=>{
+ language=e.target.value;
+ $('language').value=$('noticeLang').value=language;localStorage.setItem('cs223-language',language);
  localize();if(!busy&&state.stage)render(state)
 };
 new MutationObserver(events=>{for(const e of events)for(const node of e.addedNodes)translateNode(node)}).observe(document.body,{subtree:true,childList:true});
 localize();
+
+if(localStorage.getItem(pref225)!=='1')openNotice(true);
