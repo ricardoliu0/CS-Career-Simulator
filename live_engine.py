@@ -121,7 +121,17 @@ def openings(n):
                 for g in range(4,11):
                     overlap=max(0,min(hi,100*g+99.5)-max(lo,100*g-.5))
                     if overlap:mass[W.grade(min(999,g*100))]+=q*overlap/(hi-lo)
-            cap=max(start,(900 if W.state.get('version',0)>=224 else 950)-100*'SABCD'.index(custom['天赋'])) if '天赋' in custom else W.roll('天赋',talent,lambda n:W.grade(min(n,999)),segments=W.grades([mass[g] for g in 'SABCDE']))
+            if W.state['version']>=228 and '天赋' in custom:
+                low=900-100*'SABCD'.index(custom['天赋'])
+                high=1000 if low==900 else low+99
+                def conditional(r):
+                    while True:
+                        v=talent(r)
+                        if low<=v<=high:return v
+                with W.batch('档内数值'):
+                    cap=W.roll('天赋',conditional)
+            else:
+                cap=max(start,(900 if W.state.get('version',0)>=224 else 950)-100*'SABCD'.index(custom['天赋'])) if '天赋' in custom else W.roll('天赋',talent,lambda n:W.grade(min(n,999)),segments=W.grades([mass[g] for g in 'SABCDE']))
         else:cap=W.roll('天赋上限',talent,lambda v:v/10)
         assert 400<=start<=cap<=1000 and 14<=year-birth<=19
         yield year,age,country,t,start,cap,attempts,checks,ct,[a,d,h,s]
@@ -1059,6 +1069,7 @@ def generate():
                                    season_no,early,keep,high,idle,lead)
             W.before_profile=W.start_profile
             W.profile=profile(x,skill,cap)
+            W.at_cap228=skill>=cap
             W.show('年终综合',W.grade(skill) if W.v211() else skill/10,'天赋',W.grade(min(999,cap)) if W.v211() else cap/10)
             rec.update(up=up,down=down,risk=risk,up_pct=up_pct,moves=moves,after=skill,after_x=list(x),after_cap=cap)
             path.append(skill)

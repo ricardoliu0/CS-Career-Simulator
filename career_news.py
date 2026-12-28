@@ -34,10 +34,14 @@ class News:
             self.post('Major 资格',key.replace('_',' '),v[0])
         elif key=='决赛结果':
             self.post(v[0].replace('_',' ')+' Major 决赛',v[1]+'   '+v[2]+' : '+v[3]+'   '+v[4],v[5])
+        elif key=='无普通EVP':self.no_evp=True
         elif key=='年度冠军':self.awards=[f'冠军 {v[0]}　 MVP {v[2]}　 EVP {v[4]}']
         elif key.rstrip(' ·') in ('冠军','MVP','EVP') and self.awards:
             self.awards.append(key.rstrip(' ·')+'　'+v[-1].replace('普通赛 ·','普通赛事 ·'))
         elif key=='年度排名' and self.awards:
+            if getattr(self,'no_evp',False):
+                self.awards.append('本年度没有符合 EVP 评选条件的普通赛事。')
+                self.no_evp=False
             self.post(self.year+' 年度荣誉',self.awards[0],*self.awards[1:],'年度排名　'+line)
             self.awards=[]
         elif len(v)==5 and v[1]=='→' and v[3]=='综合':
@@ -46,6 +50,7 @@ class News:
         elif key=='年终综合':
             before=W.before_profile
             lines=[k+'　'+(before[k]+' → ' if before[k]!=value else '')+value for k,value in W.profile.items()]
+            if getattr(W,'at_cap228',False):lines.append('综合能力已达到天赋上限。')
             self.post(self.year+' 年终变化',*lines)
             self.season=self.season.rsplit('综合 ',1)[0]+'综合 '+v[0]
             self.moves=[]

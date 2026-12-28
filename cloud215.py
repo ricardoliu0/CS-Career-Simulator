@@ -5,8 +5,10 @@ ROOT=Path(__file__).resolve().parent
 KEY=os.environ['SAVE_SECRET'].encode()
 if len(KEY)<32: raise RuntimeError('SAVE_SECRET too short')
 import custom223
+from feedback228 import feedback
+changes=json.dumps(json.loads((ROOT/'changelog.json').read_text(encoding='utf8')),ensure_ascii=False).replace('<',r'\u003c')
 menu=json.dumps([custom223.fields,custom223.teams],ensure_ascii=False).replace('<',r'\u003c')
-HTML=(ROOT/'cloud215.html').read_text(encoding='utf8').replace('/*MENU223*/null',menu).replace('/*TOOLS223*/',(ROOT/'tools223.js').read_text(encoding='utf8')).encode()
+HTML=(ROOT/'cloud215.html').read_text(encoding='utf8').replace('/*MENU223*/null',menu).replace('/*TOOLS223*/',(ROOT/'tools223.js').read_text(encoding='utf8')).replace('/*CHANGES228*/[]',changes).encode()
 games={}
 lock=threading.Lock()
 def sign(blob):
@@ -52,7 +54,7 @@ class Game:
                 path.write_bytes(raw)
             cmd=dict(custom={} if path else custom223.validate(d.get('custom',{})),nick=nick,mode=mode,resume=str(path))
             env=dict(os.environ,CS_SAVE_ROOT=str(self.root),PYTHONHASHSEED='0')
-            env.pop('SAVE_SECRET',None)
+            for secret in ('SAVE_SECRET','BREVO_API_KEY','BREVO_SENDER','FEEDBACK_TO'):env.pop(secret,None)
             self.proc=subprocess.Popen([sys.executable,'-u','web_v21.py','--worker'],cwd=ROOT,env=env,
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='utf8')
         elif self.data['stage']=='page' and op=='next':cmd=op
@@ -164,6 +166,9 @@ def app(environ,start_response):
     if method in ('HEAD','GET') and path in ('/','/health'):
         body=HTML if path=='/' else b'ok'
         typ='text/html; charset=utf-8'
+    elif method=='POST' and path=='/feedback':
+        status=feedback(environ)
+        body=status[:3].encode()
     elif method=='POST' and path=='/api' and environ.get('HTTP_X_GAME')=='215':
         try:
             n=int(environ['CONTENT_LENGTH'])

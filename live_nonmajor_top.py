@@ -123,6 +123,60 @@ class Honors:
         print('赛季MVP 0/1/2/3/4/5+',*(self.hist[i] for i in range(6)),
               'EVP年',self.hist['EVP年'],'有奖年',self.hist['有奖年'])
 
+bounds=(3,5,10,20,30,50)
+names=['1-3','4-5','6-10','11-20','21-30','31-50','51+']
+regular=[(78,55,34,19),(67,41,22,11),(55,28,13,5.5),(32,14,5,2.2),(19,6,1.8,.8),(11,2.5,.7,.25),(5,1,.2,.06)]
+elite=[(76,55,33,19),(55,38,20,10),(38,25,11,5),(18.5,10.5,3.5,1)]
+def band(r):return bisect_left(bounds,r)
+def adjust(row,d):
+    # Bounded, mean-neutral within the historical rank group.
+    return [x*(1+d*(1-x/100)) for x in row]
+def superrow(i,size):
+    row=elite[bisect_left((3,5,8),i)]
+    if size==16:return row
+    assert size==12
+    return [x+(100-x)*4*t/(1200-target+4*t) for x,t,target in zip(row,elite[-1],(600,400,200,100))]
+for size in (12,16):
+    assert all(abs(sum(superrow(i,size)[j]/100 for i in range(1,size+1))-v)<1e-7 for j,v in enumerate((6,4,2,1)))
+def field(game,y,key,r,p,zone,rule,name,keep):
+    d,g,eu,am,ap,t,b,m,n=rule
+    teams=[(a,-v,str(k),game.zone.get((y,k))) for k,a,v in game.rows[y] if k!=key and a<=100]
+    if r<=100:teams.append((r,-p,str(key),zone))
+    teams.sort()
+    selected=teams[:d+g]
+    for z,count in zip(('欧洲','美洲','亚太'),(eu,am,ap)):
+        selected.extend([v for v in teams[d+g:] if v[3]==z][:count])
+    selected.extend([v for v in teams if v not in selected][:n-len(selected)])
+    assert len(selected)==n
+    def hero(v):return v[2]==str(key)
+    if not any(map(hero,selected)):return '未邀请',None
+    if keep<1 and not W.test(name+' 保留资格',keep):return '核心不足落选',None
+    direct=selected[:d]
+    if t:
+        assert (t,b)==(16,8)
+        # Pair opposite seeds. Each pair contributes exactly one qualifier.
+        pool=sorted(selected[d:])
+        idx=next((i for i,v in enumerate(pool) if hero(v)),None)
+        if idx is not None and not W.test(name+' 入围',(.75,.60,.40,.25)[idx//4],'晋级','出局'):
+            return '入围出局',None
+        with W.batch('入围赛其他队伍'):
+            flags=W.roll('入围结果',lambda rng:[rng.random()<(.75 if i<4 else .60) for i in range(8)])
+        for i,flag in enumerate(flags):
+            pair=(pool[i],pool[-1-i])
+            direct.append(next(filter(hero,pair),pair[0 if flag else 1]))
+    else:direct=selected
+    assert len(direct)==m
+    if not any(map(hero,direct)):return '入围出局',None
+    pos=next(i for i,v in enumerate(sorted(direct),1) if hero(v))
+    return '正赛',superrow(pos,m)
+
+def ordinary_row(game,y,rank,power):
+    i=band(rank)
+    group=[v for _,r,v in game.rows[y] if r<=100 and band(r)==i]
+    center=mean(group) if group else game.avg[y]
+    amp=max([5]+[abs(v-center) for v in group])
+    return adjust(regular[i],.35*max(-1,min(1,(power-center)/amp)))
+
 class NonMajor:
     def __init__(self,seed,groups,region):
         self.honors=Honors(seed)
@@ -199,6 +253,9 @@ class NonMajor:
             with W.batch(f'{y} 普通赛 · 其余参赛'):
                 def others(r):
                     names=sorted(r.sample(rest,n-wins),key=pool.index)
+                    if W.state['version']>=228:
+                        a,b,c,d=self.regular_row
+                        return dict(zip(names,r.choices(range(4),[100-a,a-b,b-c,c-d],k=len(names))))
                     return {e:3 if r.random()<q/(1-q) else r.choices(range(3),PLACEMENTS[i][:3])[0] for e in names}
                 places.update(W.roll('其余参赛',others))
         W.show('普通赛参赛名单','、'.join(e for e in pool if e in places))
@@ -238,7 +295,9 @@ class NonMajor:
                 awards[name]=('S','EVP',LABELS[places[name]])
                 c['EVP']+=1
                 if places[name]<4:c['非冠军EVP']+=1
-        else:W.show('普通赛 · EVP 数量 0')
+        else:
+            if n and hasattr(W,'news'):W.news('无普通EVP')
+            W.show('普通赛 · EVP 数量 0')
         assert len(places)==n and sum(v==4 for v in places.values())==wins
         return {e:DISPLAY[v] for e,v in places.items()}
 
@@ -289,6 +348,9 @@ class NonMajor:
         diff=power-self.avg[y]
         factor=multiplier(power,[v for j,v in self.top[y].items() if j!=k]) if not i else 1.
         prob=min(.40,ENTER[i]*WIN[i]*factor)*keep
+        if W.state['version']>=228:
+            self.regular_row=ordinary_row(self,y,rank,power)
+            prob=ENTER[i]*keep*self.regular_row[3]/100
         stats=self.totals[i]
         stats['years']+=1
         award_rows={}
@@ -330,6 +392,19 @@ class NonMajor:
                 self.honors.pick(y,name,'S',place,scores,me,award_rows)
                 continue
             c['机会']+=1
+            if W.state['version']>=228:
+                status,row=field(self,y,k,rank,power,self.region(area),rule,name,keep)
+                paths[name]=status
+                if not row:
+                    elite[name]=status
+                    if status=='未邀请':W.show(name,status)
+                    continue
+                a,b,f,w=row
+                idx=W.choose(name+' 名次',range(5),[100-a,a-b,b-f,f-w,w],DISPLAY.__getitem__)
+                elite[name]=LABELS[idx]
+                c[LABELS[idx]]+=1
+                self.honors.pick(y,name,'elite',idx,scores,me,award_rows)
+                continue
             path=self.route(y,k,rank,self.region(area),rule)
             paths[name]=path
             if not path:

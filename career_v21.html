@@ -30,7 +30,7 @@
 #status{max-width:none}#context{font-size:14px;color:#c7d2d8;text-align:center;margin:8px auto 0}
 @media(max-width:500px){.story .arena,.finished .arena{padding:24px 14px}.story #summary .entry{font-size:15px}#status{font-size:11px}}
 </style>
-<main><header><nav><b class=logo>CS <em>CAREER</em></b><small> /  职业选手生涯</small></nav><nav><span id=status>V21.4</span><button class="mini hidden" id=exit>返回首页</button></nav></header>
+<main><header><nav><b class=logo>CS <em>CAREER</em></b><small> /  职业选手生涯</small></nav><nav><span id=status>V1.0</span><button class="mini hidden" id=exit>返回首页</button></nav></header>
 <div id=error></div><div id=layout class="grid home">
 <section class=arena><div class=tag id=step>CAREER   /   2016 — 2026</div><h2 id=label></h2><div id=context></div>
 <div class=wheel id=wheel><canvas width=1000 height=1000 id=dial></canvas><div class=pointer></div><div class=hub><small id=sub>CS CAREER</small><strong id=center>2016–26</strong></div></div>
@@ -41,7 +41,7 @@
 <label>游戏模式</label><div id=modes><button class="mode on">人生<span>接受每一次抽取结果</span></button><button class=mode>无限<span>可以重抽当前结果</span></button><button class=mode>创造<span>可以重抽，回到指定步骤</span></button></div>
 <button class=primary style="margin-top:18px" id=start>开始生涯　→</button><div id=resume><label for=slots>继续未完成的生涯</label><div class=row><select id=slots style="min-width:0"></select><button class=mini style="flex:none" id=load>继续</button></div></div></section>
 <section class=panel id=side><div class=tag>CAREER LOG</div><h2 id=player></h2><div id=season></div><div id=keyBox><small>转盘选项</small><div id=keyList></div></div><div class=tabs><button>动态</button><button>抽取记录</button></div><div class=feed id=feed></div><small id=save></small></section></div>
-<footer><span>CS CAREER　 /　 WEB 21.4</span><span>ENGINE　21.4　 ·　 本地自动保存</span></footer></main>
+<footer><span>CS CAREER　 /　 WEB 1.0</span><span>ENGINE　1.0　 ·　 本地自动保存</span></footer></main>
 <script>
 const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s, show=(id,b)=>$(id).classList.toggle('hidden',!b), modes=['人生','无限','创造'],colors=['#bcf456','#63cbb3','#77a7fc','#a591eb','#ff9672','#f6d171','#78d7ed','#acb7cb'];
 let state={},mode=1,tab=0,busy=false,angle=0;
@@ -132,10 +132,10 @@ function render(s){
  state=s;let home=s.stage==='home',bad=s.stage==='error',done=['end','done'].includes(s.stage),pending=s.stage==='confirm';
  $('layout').className='grid '+(home?'home':done?'done':'');show('layout',!bad);show('exit',!home);show('home',home);show('side',!home);show('intro',home);show('actions',!home&&!bad&&s.stage!=='done');show('wheel',!done&&!s.wheels?.length);show('duet',!!s.wheels?.length);show('summary',done);
  txt('error',s.message||'');if(bad)return;
- txt('status',home?'V21.4':modes[s.mode-1]+'模式');txt('label',s.label||'');txt('step',home?'CAREER　 /　 2016 — 2026':done?'CAREER REPORT':'STEP　 /　 '+String(s.step||s.index).padStart(3,'0'));
+ txt('status',home?'V1.0':modes[s.mode-1]+'模式');txt('label',s.label||'');txt('step',home?'CAREER　 /　 2016 — 2026':done?'CAREER REPORT':'STEP　 /　 '+String(s.step||s.index).padStart(3,'0'));
  const story=s.stage==='page';
  txt('context',s.label==='队友离队名单'?'一次抽出所有离队队友，每个选项是一种组合。':'');
- if(!home)txt('status','V21.4 · '+modes[s.mode-1]+'模式');
+ if(!home)txt('status','V1.0 · '+modes[s.mode-1]+'模式');
  $('layout').classList.toggle('cups',!!s.label?.includes('夺冠赛事'));
  if(story||done){
    $('layout').className='grid '+(story?'story':'finished');

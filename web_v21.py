@@ -148,7 +148,7 @@ def server():
             if p.resolve()!=ROOT/p:continue
             try:
                 v=json.loads(p.read_text())
-                if v['version'] in (211,212,213,214,220,221,222,223,224) and not v.get('archive'):
+                if v['version'] in (211,212,213,214,220,221,222,223,224,228) and not v.get('archive'):
                     slots[p.parent.name]=[v['id'],v['mode'],sum(t['result']!='已结算' for t in v['history']),v['version']]
             except (OSError,ValueError,KeyError,TypeError):continue
         return slots
@@ -208,7 +208,7 @@ def server():
                 self.reply(json.dumps(data).encode())
         def log_message(self,*args):pass
     with ThreadingHTTPServer(('127.0.0.1',8765),Handler) as http:
-        print('CS CAREER V21.4  /  http://127.0.0.1:8765  ·  Codespaces Ports → 8765 → 在浏览器中打开',flush=True)
+        print('CS CAREER V1.0  /  http://127.0.0.1:8765  ·  Codespaces Ports → 8765 → 在浏览器中打开',flush=True)
         try:http.serve_forever()
         except KeyboardInterrupt:pass
         finally:close()

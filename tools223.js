@@ -153,7 +153,7 @@ const english=Object.fromEntries(`普通 Regular
 可以重抽当前结果 Reroll any result
 创造 Creative
 可以重抽，回到指定步骤 Reroll or rewind
-未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。综合按位置和四项能力计算。指定等第取档内最低值，E 取 40。 Leave fields random to spin. Choose birth year and debut age to unlock the first team. Overall uses role weights and four skills. Selected grades start at their minimum (E = 40).
+未指定的项目随机抽取。选择出生年份和出道年龄后可指定首队。综合按位置和四项能力计算。指定天赋在档内随机，其他指定等第取档内最低值。 Leave fields random to spin. Choose birth year and debut age to unlock the first team. Overall uses role weights and four skills. Potential varies within its selected grade. Other selected grades start at their minimum.
 全部随机 Reset to random
 开始生涯 Start career
 同一浏览器共用一局。3 分钟无操作会释放名额，可从本机存档继续。请勿清除网站数据。结算后请下载档案。 Tabs share a game. After 3 idle minutes, resume from a local save. Keep site data and download your final report.
@@ -468,7 +468,7 @@ const locales225={
  'MVP、EVP 和年度 TOP 20 由游戏独立评选。国籍、语言、年龄和赛区限制也做了简化。'],
  people:'真实人物与组织',fiction:'比赛名场面和部分新闻由游戏虚构。随机生成的剧情、评价、转会和赛果不代表相关个人或组织的真实经历、能力或立场。',
  unofficial:'本项目为非官方模拟作品，与 Valve、HLTV、赛事主办方、俱乐部及职业选手均无官方关联。',
- motto:'历史决定了你的起点，转盘决定了你的未来。',joke:'如果你在 NAVI 替换了 s1mple，却连续三年无缘 Major，请尊重转盘的决定。',
+ motto:'历史决定了你的起点，转盘决定了你的未来。',
  hide:'不再自动显示',ok:'我已了解，开始游戏 →'}},
  tw:{name:'繁體中文',tag:'zh-Hant',notice:{
  link:'模擬說明',title:'開始你的職業生涯之前',
@@ -483,7 +483,7 @@ const locales225={
  'MVP、EVP 和年度 TOP 20 由遊戲獨立評選。國籍、語言、年齡和賽區限制也做了簡化。'],
  people:'真實人物與組織',fiction:'比賽精彩時刻和部分新聞由遊戲虛構。隨機產生的劇情、評價、轉會和賽果不代表相關個人或組織的真實經歷、能力或立場。',
  unofficial:'本專案為非官方模擬作品，與 Valve、HLTV、賽事主辦單位、俱樂部及職業選手均無官方關聯。',
- motto:'歷史決定了你的起點，轉盤決定了你的未來。',joke:'如果你在 NAVI 取代了 s1mple，卻連續三年無緣 Major，請尊重轉盤的決定。',
+ motto:'歷史決定了你的起點，轉盤決定了你的未來。',
  hide:'不再自動顯示',ok:'我已了解，開始遊戲 →'}},
  en:{name:'English',tag:'en',notice:{
  link:'About the simulation',title:'Before you start your career',
@@ -498,7 +498,7 @@ const locales225={
  'The game awards MVPs, EVPs and annual Top 20 spots using its own criteria. It also simplifies nationality, language, age and regional restrictions.'],
  people:'Real people and organizations',fiction:'Match highlights and some news stories are fictional. Generated stories, assessments, transfers and results do not represent the actual experiences, abilities or views of the people or organizations involved.',
  unofficial:'This unofficial project has no affiliation with Valve, HLTV, tournament organizers, clubs or professional players.',
- motto:'History sets your starting point. The wheel decides what comes next.',joke:'If you replace s1mple on NAVI and miss three years of Majors, please respect the wheel’s decision.',
+ motto:'History sets your starting point. The wheel decides what comes next.',
  hide:'Don’t show automatically',ok:'Got it, let’s play →'}}
 };
 const notice=$('notice225'),pref225='cs-career-hide-notice';
@@ -509,9 +509,66 @@ for(const id of ['language','noticeLang']){
  el.replaceChildren(...Object.entries(locales225).map(([key,l])=>new Option(l.name,key)));
  el.value=language;
 }
+const logs228=(/*CHANGES228*/[]).sort((a,b)=>b.date.localeCompare(a.date)||b.version.localeCompare(a.version,undefined,{numeric:true}));
+const latest228=logs228[0].date+'/'+logs228[0].version;
+const copy228={
+ zh:['更新日志','最新','反馈','反馈类型','反馈内容（最多 1000 字）','联系方式（选填）','游戏错误|数据错误|平衡性|功能建议|其他','提交反馈','关闭','将通过 Brevo 发给开发者。请勿填写密码或密钥。随附信息','发送中…','感谢反馈，邮件服务已接收。','反馈邮箱尚未配置，内容未发送。','提交过于频繁或已达限额，请稍后再试。','发送未确认，请稍后再试。','请填写反馈内容。'],
+ tw:['更新日誌','最新','回饋','回饋類型','回饋內容（最多 1000 字）','聯絡方式（選填）','遊戲錯誤|資料錯誤|平衡性|功能建議|其他','送出回饋','關閉','將透過 Brevo 寄給開發者。請勿填寫密碼或金鑰。隨附資訊','傳送中…','感謝回饋，郵件服務已接收。','回饋信箱尚未設定，內容未送出。','送出過於頻繁或已達上限，請稍後再試。','傳送未確認，請稍後再試。','請填寫回饋內容。'],
+ en:['Updates','Latest','Feedback','Category','Message (up to 1,000 characters)','Contact (optional)','Game bug|Data error|Balance|Suggestion|Other','Send feedback','Close','Sent to the developer via Brevo. Leave out passwords and keys. Included details','Sending…','Thanks! The email service accepted your feedback.','Feedback email is not configured. Nothing was sent.','Too many submissions. Try again later.','Delivery unconfirmed. Please try again later.','Enter your feedback.']
+};
+let context228='',sending228=false;
+function panelLabels228(){
+ const t=copy228[language];
+ $('updates228').textContent=t[0];$('feedback226').textContent=t[2];
+ $('updates228').classList.toggle('unread',localStorage.getItem('cs-seen-update')!==latest228);
+ $('close228').setAttribute('aria-label',t[8]);
+}
+$('close228').onclick=()=>$('panel228').close();
+$('updates228').onclick=()=>{
+ const t=copy228[language],box=$('notes228');
+ $('form228').hidden=true;box.hidden=false;box.replaceChildren();
+ $('title228').textContent=t[0];
+ logs228.forEach((x,i)=>{
+  const header=document.createElement('h3'),list=document.createElement('ul');
+  header.textContent='V'+x.version+'　'+x.date+(i?'':'　· '+t[1]);
+  for(const line of x[language]||x.en){const li=document.createElement('li');li.textContent=line;list.append(li)}
+  box.append(header,list)
+ });
+ $('panel228').showModal();$('panel228').scrollTop=0;
+ localStorage.setItem('cs-seen-update',latest228);panelLabels228()
+};
+$('feedback226').onclick=()=>{
+ const t=copy228[language],sel=$('kind228'),prev=sel.value;
+ $('form228').hidden=false;$('notes228').hidden=true;
+ ['title228','type228','message228','optional228','submit228'].forEach((id,i)=>$(id).textContent=t[[2,3,4,5,7][i]]);
+ sel.replaceChildren(...t[6].split('|').map((v,i)=>new Option(v,['Bug','Data','Balance','Suggestion','Other'][i])));
+ if(prev)sel.value=prev;
+ const season=(state.season||'').split('·');
+ context228=['V1.0',season[0]?.trim(),season[2]?.trim(),state.step?'Step '+state.step:''].filter(Boolean).join(' · ').slice(0,220);
+ $('info228').textContent=t[9]+'\n'+context228;
+ $('panel228').showModal();$('panel228').scrollTop=0
+};
+$('form228').onsubmit=async e=>{
+ e.preventDefault();if(sending228)return;
+ const t=copy228[language],out=$('response228'),form=e.currentTarget;
+ const message=$('body228').value.trim();
+ if(!message){out.textContent=t[15];return}
+ const payload={kind:$('kind228').value,message,contact:$('contact228').value.trim(),context:context228};
+ sending228=true;out.textContent=t[10];
+ for(const el of form.elements)el.disabled=true;
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000);
+ try{
+  const r=await fetch('/feedback',{method:'POST',headers:{'Content-Type':'application/json','X-Game':'215'},body:JSON.stringify(payload),signal:ctl.signal});
+  if(r.ok && await r.text()==='200'){form.reset();out.textContent=t[11]}
+  else out.textContent=t[r.status===503?12:r.status===429?13:14]
+ }catch{out.textContent=t[14]}
+ finally{clearTimeout(timer);sending228=false;for(const el of form.elements)el.disabled=false}
+};
+$('form228').oninput=()=>{if(!sending228)$('response228').textContent=''};
 function paintNotice(){
  const n={...locales225.en.notice,...locales225[language].notice};
  $('about225').textContent=n.link;
+ panelLabels228();
  $('noticeTitle').textContent=n.title;
  $('hideLabel').textContent=n.hide;
  $('accept225').textContent=n.ok;
@@ -523,7 +580,7 @@ function paintNotice(){
  for(const [heading,items] of [[n.history,n.facts],[n.model,n.rules]]){
   add('h3',heading);const list=add('ul','');for(const item of items)add('li',item,list)
  }
- add('h3',n.people);add('p',n.fiction);add('p',n.unofficial);add('strong',n.motto);add('p',n.joke);
+ add('h3',n.people);add('p',n.fiction);add('p',n.unofficial);add('strong',n.motto);
  body.scrollTop=0;
 }
 function openNotice(auto){
@@ -536,6 +593,8 @@ $('accept225').onclick=()=>{
  notice.close();
 };
 function tr(v){
+ if(v==='本年度没有符合 EVP 评选条件的普通赛事。')return {en:'No regular event qualified for EVP consideration this season.',tw:'本年度沒有符合 EVP 評選條件的普通賽事。'}[language]||v;
+ if(v==='综合能力已达到天赋上限。')return {en:'Overall rating has reached its potential limit.',tw:'綜合能力已達到天賦上限。'}[language]||v;
  if(typeof v!=='string'||language==='zh'||!/[一-鿿]/.test(v))return v;
  if(language==='tw')return v.replace(/[一-鿿]/g,k=>traditional[k]||k);
  if(locales225[language].ui?.[v])return locales225[language].ui[v];
@@ -557,7 +616,7 @@ function tr(v){
 const originals=new WeakMap();
 function translateNode(root){
  if(root.nodeType===3){
-  if(root.parentElement?.closest('script,style,#notice225,#about225,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
+  if(root.parentElement?.closest('script,style,#notice225,#about225,#feedback226,#updates228,#panel228,#language,#player,option:not(#fields option),select[name="首队"] option:not([value=""])'))return;
   const raw=originals.get(root)??root.data;
   if(!/[一-鿿]/.test(raw))return;
   originals.set(root,raw);
