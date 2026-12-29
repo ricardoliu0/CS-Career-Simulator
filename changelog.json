@@ -4,26 +4,26 @@
     "version": "1.0",
     "revision": 3,
     "zh": [
-      "新生涯中，选手可在年终根据能力变化从步枪手转为主狙，也能转回步枪手。转型后重新计算综合，必要时上调天赋。",
+      "新生涯中，选手可在年终根据能力变化从步枪手转为主狙，也能转回步枪手。",
       "理解、战术、团队协作和沟通达到要求的选手，有机会在成长后接任指挥。主狙也能兼任指挥。",
       "指挥的属性页新增四档负荷。经验越丰富，负荷通常越轻。Major 决赛中可能出现分心或过载，过载还会抵消己方当图的战术优势。",
-      "调整阵容时可从现役选手、新人和空缺池中挑选队友。强制补位还会考虑历史阵容，重复人选只计一次。",
+      "调整阵容时可从现役选手、新人和空缺池中挑选队友。",
       "生涯档案逐场列出 Major 决赛的年份、赛事、双方战队、比分和最终名次。",
       "未完成的旧存档可以继续游玩，沿用原有规则。"
     ],
     "tw": [
-      "新生涯中，選手可在年終根據能力變化從步槍手轉為主狙，也能轉回步槍手。轉型後重新計算綜合，必要時提高天賦。",
+      "新生涯中，選手可在年終根據能力變化從步槍手轉為主狙，也能轉回步槍手。",
       "理解、戰術、團隊協作和溝通達到要求的選手，有機會在成長後接任指揮。主狙也能兼任指揮。",
       "指揮的屬性頁新增四級負荷。經驗越豐富，負荷通常越輕。Major 決賽中可能出現分心或過載，過載還會抵消己方當張地圖的戰術優勢。",
-      "調整陣容時可從現役選手、新人和空缺池中挑選隊友。強制補位還會考慮歷史陣容，重複人選只計一次。",
+      "調整陣容時可從現役選手、新人和空缺池中挑選隊友。",
       "生涯檔案逐場列出 Major 決賽的年份、賽事、雙方戰隊、比分和最終名次。",
       "未完成的舊存檔可以繼續遊玩，沿用原有規則。"
     ],
     "en": [
-      "In new careers, changes in skill can trigger a switch between rifler and primary AWPer at year-end. Your overall rating updates for the new role, and your potential rises if needed.",
+      "In new careers, changes in skill can trigger a switch between rifler and primary AWPer at year-end.",
       "Players who develop strong game sense, tactics, teamwork and communication can take over as in-game leader, even while playing as the primary AWPer.",
       "IGLs now see one of four workload levels on their profile. Experience usually eases the load. In Major finals, distraction or overload can hurt performance. Overload also cancels your team’s tactical advantage on that map.",
-      "Roster changes now draw from active players, newcomers and the reserve pool. Forced replacements also consider historical lineups. Each candidate counts once.",
+      "Roster changes now draw from active players, newcomers and the reserve pool.",
       "Career reports now list the year, event, teams, score and result for every Major final you played.",
       "Unfinished saves continue under their original rules."
     ]
