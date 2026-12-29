@@ -1,5 +1,6 @@
 from contextlib import nullcontext
 import wheel20 as W
+import roles240 as roles
 from live_annual_top import AnnualTop
 """V5.1 + non-Major titles. Python 3.11+."""
 from live_nonmajor_top import NonMajor
@@ -279,7 +280,8 @@ def social_roll(label):
     return W.number(label,lambda u:'SABCDE'[bisect_right(SOCIAL,u)],SOCIAL)
 
 def profile(x,skill,cap):
-    return dict([('综合',W.grade(skill)),('天赋',W.grade(min(999,cap))),*zip(W.ATTR,map(W.grade,x)),('忠诚',getattr(W,'loyalty','旧档未抽取'))])
+    load=[('指挥负荷',W.load_level)] if W.v240() and getattr(W,'load_level',None) else []
+    return dict([('综合',W.grade(skill)),*load,('天赋',W.grade(min(999,cap))),*zip(W.ATTR,map(W.grade,x)),('忠诚',getattr(W,'loyalty','旧档未抽取'))])
 
 def complete_attrs(x,tac,coop,v):
         x.extend([0]*7)
@@ -526,6 +528,10 @@ def load_market(path):
             # Consider all active players, regardless of historical movement.
             market_rows.update(expanded)
             expanded={}
+        if W.v240():
+            for pool_rows in (market_rows,extra,*backup):
+                for pid in list(pool_rows):
+                    if (z,pid,k) in blocked:pool_rows.pop(pid)
         return market_rows,extra,backup,expanded
     return info,yearly,scores,routes,candidates
 
@@ -571,7 +577,11 @@ def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded,outgoing,trop
         elif len(group)>1:group=W.roll('同优先级补员顺序',lambda r:r.sample(group,len(group)),lambda seq:[i+1 for i in seq])
         order.extend(group)
     for i in order:
-        for source,rows in (('market',market),('roster',actual),('new',backup[0]),('gap',backup[1])):
+        pools=(('market',market),('roster',actual),('new',backup[0]),('gap',backup[1]))
+        if W.v240():
+            rows,origins=roles.merged(pools,used,i in aw,i==ig)
+            pools=(('merged',rows),)
+        for source,rows in pools:
             bins=defaultdict(list)
             for p,(s,a,b,hit) in rows.items():
                 if p in used or a!=(i in aw) or (i==ig and not b): continue
@@ -605,7 +615,7 @@ def replace(seats,old,aw,ig,rank,market,actual,rng,backup,expanded,outgoing,trop
             p,s,_=W.choose('补员',items,[row[2] for row in items],lambda t:player_name(t[0]))
             if W.v212():W.show('阵容变动',outgoing(i),'→',player_name(p))
             used.add(p)
-            out[i]=(p,s,'annual' if source=='market' and p in expanded else source)
+            out[i]=(p,s,origins[p] if source=='merged' else 'annual' if source=='market' and p in expanded else source)
             break
     return out
 
@@ -905,6 +915,19 @@ def destination_mass(groups,pref,home,comm,area,origin,continents,info,z,weight)
             add(a+' · 非本国战队',abroad[a],p*weights[a]/sum(weights.values()))
     return mass
 
+def convert(sniper,x,original,cap,start,r):
+    if not sniper:pos=ct='主狙'
+    elif original[0]!='主狙':pos,ct=original
+    else:
+        fit=[sum(a*b for a,b in zip(x,v))/1000 for v in T.values()]
+        pos=r.choices(list(T),[2**((f-max(fit))/5) for f in fit])[0]
+        ct=r.choice(list(CT))
+    w=weights(pos,ct)
+    value=score(x,w)
+    newcap=roles.talent(start,value,r) if value>cap else cap
+    assert value<=newcap<=1000 and newcap>=cap
+    return pos,ct,w,value,newcap
+
 def generate():
     from types import SimpleNamespace
     args=SimpleNamespace(n=1,inputs=None)
@@ -963,6 +986,9 @@ def generate():
         bonus(x,w,skill)
         assert score(x,w)==skill
         core=4
+        igl_years=0
+        W.load_level=None
+        W.load_risk=0
         identity=dict(country=NAMES[CODES.index(home)],birth=y-age,debut=y,age=age,reason=background,cap=cap,initial=skill,attrs=list(x),early=early,pos=pos,ct=ct)
         W.profile=profile(x,skill,cap)
         if W.v220():identity['loyalty']=W.loyalty
@@ -978,6 +1004,13 @@ def generate():
             e=settings.get(f'{num}/{z-1}',{})
             top=999
             rec=dict(year=z-1,age=age,idle=idle,reason=reason,ability=skill,attrs=list(x),cap=cap,lead=lead)
+            if W.v240():
+                loss,W.load_level,W.load_risk=0,None,0
+                if lead and not idle:
+                    igl_years+=1
+                    loss,W.load_level,W.load_risk=roles.workload(x,w,penalty if intl else 0,igl_years,sniper)
+                    rec['load']=W.load_level
+                W.profile=profile(x,skill,cap)
             seasons.append(rec)
             W.start_profile=W.profile.copy()
             W.show('━━',z-1,age,'岁',reason,'休赛' if idle else team_name(z-1,k),W.grade(skill) if W.v211() else skill/10)
@@ -991,7 +1024,7 @@ def generate():
                 roster=[dict(name=resolve(i,p),hero=i==me,role=pos if i==me else ('主狙' if i==aw else '步枪'),igl=i==ig) for i,p in enumerate(ids)]
                 rec.update(team=fn.teams.get((z-1,k),fn.teams.get(k,k)),key=k,roster=roster,
                     followed=fn.names.get(protect,'') if reason=='跟随' else '')
-                active[me]=skill
+                active[me]=max(1,skill-loss) if W.v240() else skill
                 world,local,power=rankings.observe(num,z-1,k,area,ids,active,ig,x[5],baseline,log)
                 W.show(bucket(world) if world is not None else '榜外',*[p['name']+(' / 指挥' if p['igl'] else '')+' / '+p['role'] for p in roster])
                 if 'other_cups' in e:
@@ -1073,6 +1106,28 @@ def generate():
             keep=KEEP['F'][bisect_left(CUTS,max(path[:4]))] if season_no>=4 and high<930 else 100
             skill,risk,down,up,up_pct,moves=season(x,w,options,cap,age,None,
                                    season_no,early,keep,high,idle,lead)
+            if W.v240() and not idle:
+                gun=roles.chance(sniper,x,moves)
+                captain=None if lead else roles.leadership(x,moves,penalty if intl else 0)
+                if gun or captain:
+                    with W.batch('年终转型'):
+                        if gun and W.roll('枪位转换',lambda r:r.random()<gun):
+                            original=identity['pos'],identity['ct']
+                            pos,ct,w,skill,cap=W.roll('转型能力',lambda r:convert(sniper,x,original,cap,identity['initial'],r))
+                            sniper=not sniper
+                            options=[2 if wi else 1 for wi in w]+[.25,1,1,1,.25,.25,1]
+                            if sniper:guns.add(me)
+                            else:
+                                guns.discard(me)
+                                if guns:aw=min(guns)
+                            rec['role_change']='步枪 → 主狙' if sniper else f'主狙 → 步枪　T {pos} / CT {ct}'
+                        if captain and W.roll('成长转指挥',lambda r:r.random()<captain):
+                            lead=True
+                            ig=me
+                            rec['turn']=True
+                W.role_notes=([rec['role_change']] if 'role_change' in rec else [])+(['下赛季接任主指挥'] if rec.get('turn') else [])
+                for note in W.role_notes:W.show('年终转型',note)
+            else:W.role_notes=[]
             W.before_profile=W.start_profile
             W.profile=profile(x,skill,cap)
             W.at_cap228=skill>=cap
@@ -1321,6 +1376,10 @@ def generate():
                     else: C['池外延续']+=1
                     for i in mates:
                         s[i]=scores.get((z,ids[i]),s[i])
+                if W.v240() and not guns:
+                    with W.batch('主狙交接'):
+                        aw=W.roll('主狙接任',lambda r:r.choice(sorted(gone) or mates))
+                    guns={aw}
                 C['强制席']+=len(gone)
                 trophies,champ=e.get('destination_results',{}).get(k,[0,False]) if joined else (cups+e.get('major_count',int(win)),win)
                 j=bisect_left([2,4,6],trophies)
@@ -1353,7 +1412,7 @@ def generate():
                         if when<=z:
                             for pool in (m,h,*b,expanded): pool.pop(pid,None)
                     def take(seats,forced):
-                        result=replace(seats,s,guns,ig,r,m,h if forced else {},rng,b if forced else [{},{}],expanded,lambda index:resolve(index,ids[index]),trophies,champ)
+                        result=replace(seats,s,guns,ig,r,m,h if forced else {},rng,b if forced or W.v240() else [{},{}],expanded,lambda index:resolve(index,ids[index]),trophies,champ)
                         for p,_,_ in result.values():
                             for pool in (m,h,*b,expanded): pool.pop(p,None)
                         changed.update(result)

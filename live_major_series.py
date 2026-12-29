@@ -1,4 +1,5 @@
 import wheel20 as W
+from roles240 import incident
 """Isolated final diagnostic. No career writes. Ratings passed in tenths."""
 from collections import Counter,defaultdict
 from random import Random
@@ -70,7 +71,7 @@ class Series:
         a,b=((-65,-36),(-35,-16),(-15,15),(16,35),(36,85))[i]
         return round(max(.30,min(2.20,1+.004*(v/10-75)+r.randint(a,b)/100)),2)
 
-    def game(self,mr,teams,base,me,x,tac,order,pair):
+    def game(self,mr,teams,base,me,x,tac,order,pair,bo=3,index=1,map_name=""):
         r=self.r
         c=self.c
         c[mr]+=1
@@ -93,6 +94,19 @@ class Series:
         if u<p:
             adv=0 if u<p*min(.9,max(.1,.5+.01*d)) else 1
             c['igl']+=1
+        impairment=0
+        notice=''
+        if W.v240() and getattr(W,'load_risk',0):
+            with W.batch('指挥负荷'):
+                cost=W.roll('负荷判定',lambda r:incident(W.load_risk,bo,index,r.random()))
+            if cost:
+                notice='指挥过载' if cost==.10 else '指挥分心'
+                if cost==.10 and adv==0:
+                    adv=None
+                    notice+=' · 己方战术优势失效'
+                impairment=min(max(0,f[0][me]-.30),f[0][me]*cost)
+                f[0][me]-=impairment
+                W.show('指挥负荷',notice,map_name)
         def prob(loss):
             strength=[]
             for i in range(2):
@@ -113,7 +127,7 @@ class Series:
             c['expected_break']+=risk
             if W.test('心态',risk,'失守','稳住'):
                 c['break']+=1
-                loss=min(.1,f[0][me]-.30)
+                loss=max(0,min(.1-impairment,f[0][me]-.30)) if W.v240() else min(.1,f[0][me]-.30)
         p2=prob(loss)
         goal=mr+1
         ot=0
@@ -135,7 +149,7 @@ class Series:
         start=f[0][me]
         f[0][me]=start-loss*(a+b-mr)/(a+b)
         return dict(half=half,score=(a,b),ot=ot,adv=adv,hero_first=start,
-                    hero_second=round(start-loss,2),performance=f)
+                    hero_second=round(start-loss,2),performance=f,**({"load_event":notice} if notice else {}))
 
     def play(self,num,y,e,pair,plan,active,power,me,x,log):
         key=y,pair[1]['key']
@@ -150,7 +164,7 @@ class Series:
         history=[]
         for name in plan['maps']:
             W.show(e,name,'系列比分',*wins)
-            g=self.game(mr,teams,base,me,x,tac,order,pair)
+            g=self.game(mr,teams,base,me,x,tac,order,pair,bo,len(history)+1,name)
             g['map']=name
             history.append(g)
             a,b=g['score']

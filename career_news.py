@@ -32,6 +32,7 @@ class News:
         elif v==['未邀请']:self.post('超精赛事',key,'未邀请')
         elif key[:4].isdigit() and '_' in key and len(v)==1 and v[0] in ('S1','S2','S3','未入选'):
             self.post('Major 资格',key.replace('_',' '),v[0])
+        elif key=='指挥负荷':self.post(key,v[0],*v[1:])
         elif key=='决赛结果':
             self.post(v[0].replace('_',' ')+' Major 决赛',v[1]+'   '+v[2]+' : '+v[3]+'   '+v[4],v[5])
         elif key=='无普通EVP':self.no_evp=True
@@ -50,6 +51,7 @@ class News:
         elif key=='年终综合':
             before=W.before_profile
             lines=[k+'　'+(before[k]+' → ' if before[k]!=value else '')+value for k,value in W.profile.items()]
+            lines[:0]=getattr(W,'role_notes',[])
             if getattr(W,'at_cap228',False):lines.append('综合能力已达到天赋上限。')
             self.post(self.year+' 年终变化',*lines)
             self.season=self.season.rsplit('综合 ',1)[0]+'综合 '+v[0]

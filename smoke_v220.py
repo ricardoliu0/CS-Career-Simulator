@@ -1,5 +1,5 @@
 """Local V22 regression checks. No network or permanent saves."""
-import csv
+import csv, json
 from pathlib import Path
 import base64, io, os, secrets, zipfile
 from collections import Counter
@@ -54,11 +54,17 @@ def main():
         d=request('a',rev=d['rev'])
         if d['stage']=='end':d=request('',rev=d['rev'])
         assert d['stage']=='done',d.get('message')
-        assert list(d['attrs'])==['综合','天赋',*W.ATTR,'忠诚']
         assert sum(l=='忠诚' for _,l,v in d['hist'])==1
         assert any('年度排名' in l for _,l,v in d['hist'])
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(d['report']))) as z:
             assert z.testzip() is None
+            last=json.loads(z.read('career.json'))['seasons'][-1]
+        expected=['综合','天赋',*W.ATTR,'忠诚']
+        if last['lead'] and not last['idle']:
+            expected.insert(1,'指挥负荷')
+            assert last.get('load') in ('轻度','中度','较重','重度'),last.get('load')
+            assert d['attrs'].get('指挥负荷')==last['load'],d['attrs']
+        assert list(d['attrs'])==expected,(mode,last['year'],last['lead'],last['idle'],expected,list(d['attrs']))
         print(W.modes[mode-1],'结算通过')
     assert not cloud.games
     print('V22.2 OK')

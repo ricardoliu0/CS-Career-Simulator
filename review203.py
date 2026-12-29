@@ -67,7 +67,7 @@ def cards(d):
         return (zone+' · ' if zone else '')+label
     page('建档  /  '+name,f"{a['country']}   ·   {a['birth']} 年出生   ·   {a['age']} 岁于 {a['debut']} 年出道",f"出道原因  {a['reason']}    T 方 {a['pos']}    CT 方 {a['ct']}")
     page('初始能力',f"综合 {fmt(a['initial'])}    天赋 {fmt(min(999,a['cap']))}",*attrs(a['attrs']),*(['忠诚  '+a['loyalty']] if 'loyalty' in a else []))
-    prev=None;prev_key=None;stats=Counter();teams=[];breaks=[];titles=[];awards=[];high=[];top=[];peak=0
+    prev=None;prev_key=None;stats=Counter();finals=[];teams=[];breaks=[];titles=[];awards=[];high=[];top=[];peak=0
     for r in d['seasons']:
         y=r['year'];head=f"{y}  /  {r['age']} 岁";reason=r['reason']
         if r['idle']:
@@ -88,6 +88,7 @@ def cards(d):
             if local and active and active<=100 and local>active:
                 region='前 10' if local<=10 else '前 20' if local<=20 else '前 50' if local<=50 else '前 50 之外' if active>50 else '独立估算，名次待核'
             page(head+'  /  '+transition,action+('    接替 '+r['replaced'] if r['replaced'] else ''),
+                 *(['指挥负荷  '+r['load']] if r.get('load') else []),
                  '历史事件  '+'、'.join(r['history']) if r['history'] else '',
                  f"综合 {fmt(r['ability'])}    世界 {world}    {rank['region']}赛区（估算）{region}",
                  names(r['roster']))
@@ -120,8 +121,11 @@ def cards(d):
                         i=int(g['score'][0]<g['score'][1]);wins[i]+=1
                         page(f"图 {j}  /  {g['map']}",f"半场 {ratio(g['half'])}   终场 {ratio(g['score'])}"+(f"   加时 {g['ot']} 轮" if g['ot'] else ''),
                              f"{team}  {ratio(wins)}  {foe['name']}    个人表现 {performance(g['performance'][0][me])}",
+                             g.get('load_event',''),
                              '下半场心态失守' if g['hero_second']<g['hero_first'] else '')
                     assert wins==f['wins']
+                    event=title if str(y) in title else f"{y} · {title}"
+                    finals.append(f"{event} · {team} {wins[0]} : {wins[1]} {foe['name']} · {result}")
                     if 'highlight' in info:
                         h=info['highlight'];who=name if h['player_id']=='hero' else h['player']
                         story=f"{title} · {h['map']} · [{h['team']}] {who} · {h['title']}"
@@ -165,7 +169,7 @@ def cards(d):
             new=[r['after'],min(999,r['after_cap']),*r['after_x']]
             lines=[k+'  '+(fmt(v)+' → ' if fmt(v)!=fmt(w) else '')+fmt(w)
                    for k,v,w in zip(['综合','天赋',*ATTR],old,new)]
-            page(f'{y}  /  年终变化',*lines,'忠诚  '+a['loyalty'],'下赛季接任主指挥' if r.get('turn') else '')
+            page(f'{y}  /  年终变化',r.get('role_change',''),*lines,'忠诚  '+a['loyalty'],'下赛季接任主指挥' if r.get('turn') else '')
             continue
         page(f'{y}  /  年终变化',f"成长 {'命中' if r['up'] else '未中'}    下滑 {'命中' if r['down'] else '未中'}",
              *moves,f"综合 {fmt(r['ability'])} → {fmt(r['after'])}    天赋 {fmt(min(999,r['after_cap']))}",
@@ -188,6 +192,7 @@ def cards(d):
     page('生涯档案  /  '+name,ending, ' → '.join(teams),
          f"在队 {stats['季']} 季    休赛 "+('、'.join(breaks) or '无'),peak_line,
          f"Major 参赛 {stats['参赛']}    决赛 {stats['决赛']}    冠军 {stats['Major冠军']}",
+         *finals,
          f"冠军 {len(titles)}    普通 {stats['普通']}    超精 {stats['超精']}    Major {stats['Major冠军']}",
          *[f"{tag} {sum(v==tag for _,_,v in awards)}    其中 Major {stats['Major'+tag]}" for tag in ('MVP','EVP')],
          '年度入榜  '+(' · '.join(top) or '无'),f'名场面 {len(high)} 次（含队友及对手）',*high,remark)

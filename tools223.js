@@ -451,6 +451,12 @@ Object.assign(english,{
 });
 const names223=new Intl.DisplayNames(['en'],{type:'region'});
 for(const [name,code] of Object.entries(regions))english[name]=names223.of(code);
+Object.assign(traditional,{'负':'負','载':'載','较':'較','侧':'側','过':'過','优':'優','势':'勢','挥':'揮','术':'術','战':'戰','轻':'輕'});
+Object.assign(english,{
+ '指挥负荷':'IGL workload','轻度':'Light','中度':'Moderate','较重':'High','重度':'Heavy',
+ '指挥分心':'IGL distracted','指挥过载':'IGL overloaded','己方战术优势失效':'Your team lost its tactical advantage',
+ '下赛季接任主指挥':'Taking over as IGL next season','年终转型':'Role change'
+});
 const pattern223=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length).join('|'),'gu');
 // Add a locale here with its own notice and optional UI dictionary (ui).
 // Missing notice fields and untranslated UI strings fall back to English.
