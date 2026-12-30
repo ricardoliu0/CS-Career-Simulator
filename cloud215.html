@@ -100,6 +100,7 @@ body:has(#notice225[open]){overflow:hidden}
 #panel228 p{font-size:14px;color:#b5c3cd;white-space:pre-line;overflow-wrap:anywhere}
 #panel228 [role=status]{color:var(--g);margin-top:8px}
 #panel228 [hidden]{display:none}
+html[lang=ja] button{white-space:normal;overflow-wrap:anywhere}html[lang=ja] .hub strong{font-size:clamp(12px,2vw,20px)}
 </style>
 <dialog id=panel228 aria-labelledby=title228>
 <div class=row><h2 id=title228></h2><button type=button id=close228>×</button></div>
@@ -291,6 +292,7 @@ async function browserSession215(){
  return navigator.locks ? navigator.locks.request('cs-session-init',readOrCreate) : readOrCreate();
 }
 const copy229={
+ ja:['未完了のキャリア','再開','選択したデータを削除','空のデータを削除','最終プレイ','日時不明（旧データ）','ステップ','以下のセーブデータを端末から削除しますか？この操作は取り消せません。','旧データ','一発勝負','無制限','クリエイティブ'],
  zh:['未完成的生涯','继续','删除所选','清理 0 项存档','最后游玩','旧档，时间未知','项','确定永久删除以下本机存档吗？此操作无法撤销。','旧档','人生','无限','创造'],
  tw:['未完成的生涯','繼續','刪除所選','清理 0 項存檔','最後遊玩','舊檔，時間未知','項','確定永久刪除以下本機存檔嗎？此操作無法復原。','舊檔','人生','無限','創造'],
  en:['Unfinished careers','Resume','Delete selected','Clear empty saves','Last played','Unknown (older save)','steps','Permanently delete these local saves? This cannot be undone.','Legacy','Life','Unlimited','Creative']

@@ -2,8 +2,9 @@
   {
     "date": "2026-12-29",
     "version": "1.0",
-    "revision": 3,
+    "revision": 4,
     "zh": [
+      "新增日语界面、模拟说明、反馈和更新日志。",
       "新生涯中，选手可在年终根据能力变化从步枪手转为主狙，也能转回步枪手。",
       "理解、战术、团队协作和沟通达到要求的选手，有机会在成长后接任指挥。主狙也能兼任指挥。",
       "指挥的属性页新增四档负荷。经验越丰富，负荷通常越轻。Major 决赛中可能出现分心或过载，过载还会抵消己方当图的战术优势。",
@@ -12,6 +13,7 @@
       "未完成的旧存档可以继续游玩，沿用原有规则。"
     ],
     "tw": [
+      "新增日語介面、模擬說明、回饋和更新日誌。",
       "新生涯中，選手可在年終根據能力變化從步槍手轉為主狙，也能轉回步槍手。",
       "理解、戰術、團隊協作和溝通達到要求的選手，有機會在成長後接任指揮。主狙也能兼任指揮。",
       "指揮的屬性頁新增四級負荷。經驗越豐富，負荷通常越輕。Major 決賽中可能出現分心或過載，過載還會抵消己方當張地圖的戰術優勢。",
@@ -20,12 +22,22 @@
       "未完成的舊存檔可以繼續遊玩，沿用原有規則。"
     ],
     "en": [
+      "Added Japanese to the web interface, simulation guide, feedback form and update history.",
       "In new careers, changes in skill can trigger a switch between rifler and primary AWPer at year-end.",
       "Players who develop strong game sense, tactics, teamwork and communication can take over as in-game leader, even while playing as the primary AWPer.",
       "IGLs now see one of four workload levels on their profile. Experience usually eases the load. In Major finals, distraction or overload can hurt performance. Overload also cancels your team’s tactical advantage on that map.",
       "Roster changes now draw from active players, newcomers and the reserve pool.",
       "Career reports now list the year, event, teams, score and result for every Major final you played.",
       "Unfinished saves continue under their original rules."
+    ],
+    "ja": [
+      "ゲーム画面、シミュレーションの説明、フィードバック、更新履歴が日本語に対応しました。",
+      "新しいキャリアでは、シーズン終了時の能力に応じてライフルとメインAWPの間で役割が変わります。",
+      "ゲーム理解度、戦術、チームワーク、コミュニケーションの条件を満たすと、成長後にIGLに就任することがあります。メインAWPも兼任できます。",
+      "IGLの負担を4段階で表示します。経験を積むほど負担は軽くなる傾向があります。Major決勝で集中力が落ちたり、過負荷でそのマップの戦術的優位を失ったりすることがあります。",
+      "メンバー変更時に現役選手、新人、空き枠の候補からチームメイトを選べます。",
+      "キャリア記録にMajor決勝ごとの年、大会、対戦チーム、スコア、最終順位を表示します。",
+      "進行中の旧セーブデータでは従来のルールでプレイを続けられます。"
     ]
   },
   {
@@ -46,6 +58,11 @@
       "Added in-game feedback and release notes in Simplified Chinese, Traditional Chinese and English.",
       "Unfinished careers are sorted by last played. Delete one save or clear all saves with zero steps."
     ],
-    "revision": 2
+    "revision": 2,
+    "ja": [
+      "2016～2026年を舞台に、一発勝負・無制限・クリエイティブの3モードでキャリアを楽しめます。",
+      "簡体字中国語、繁体字中国語、英語でフィードバックと更新履歴を利用できるようになりました。",
+      "未完了のキャリアを最終プレイ順に表示します。選択したデータの削除や空のデータの一括削除が可能です。"
+    ]
   }
 ]

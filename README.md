@@ -1,6 +1,6 @@
 # CS Career Simulator
 
-[Play in your browser](https://cs-career-simulator.onrender.com/) · **V1.0** · 中文 / English / 日本語
+[Play in your browser](https://cs-career-simulator.onrender.com/) · **V1.0** · 简体中文 / 繁體中文 / English / 日本語
 
 What happens if your team's best sniper also has to call the next round? In this browser game, you follow one player through a simulated Counter-Strike career built around historical rosters and tournaments from 2016 to 2026.
 
@@ -36,7 +36,7 @@ python check215.py
 python web_v21.py
 ```
 
-Open [localhost on port 8765](http://127.0.0.1:8765/). In Codespaces, open port 8765 from the Ports panel and keep it private. Stop with Ctrl+C. The local interface differs from the hosted version.
+Open [localhost on port 8765](http://127.0.0.1:8765/). In Codespaces, open port 8765 from the Ports panel and keep it private. Stop with Ctrl+C. The four-language interface is available in the hosted version. The local interface and exported career files use Chinese.
 
 For a command-line career, run `python play_v20.py`. To check role logic and replay behavior, run `python smoke_v240.py`.
 
